@@ -32,6 +32,18 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Local SQLite databases & coverage artifacts
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # Local evaluation artifacts
 evaluations/reports/*.tmp
 *.log
