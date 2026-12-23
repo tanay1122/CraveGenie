@@ -207,16 +207,16 @@ users (1) ────< orders ────< order_items >──── dishes   
 
 | Missing / ambiguous item | ✅ What exists instead | Safe handling (never fabricate) |
 |---|---|---|
-| User address / coordinates | Only `city` | Default to city centroid; expose coordinates as optional future profile fields; label ETA as estimate |
-| Delivery speed, radius, fees, taxes, min order | Nothing | Use documented configurable speed; `total = subtotal`; never invent fees/taxes; show "no fees/taxes in dataset" |
-| Allergen data for 875 dishes | Empty `allergens: []` | Mark `allergen_info_status: "unknown"`; block for allergic users; never call it safe |
+| User address / coordinates | Only `city` (in intents/contract); restaurants have `lat`/`lng` | Optional `address` text (never geocoded); optional profile `lat`+`lng` (both or neither, never fabricated); otherwise fall back to the city centroid for the 6 dataset cities and expose basis as `user_location`; label ETA as estimate |
+| Delivery speed, radius, fees, taxes, min order | Nothing | Use documented configurable speed (25 km/h); `total = subtotal`; never invent fees/taxes; show "no fees/taxes in dataset" |
+| Allergen data for 875 dishes | Empty `allergens: []` | Mark `allergen_info_status: "unknown"`; block for allergic users; never call it safe or "allergen-free" (see §13) |
 | Cross-contamination / "may contain" | Nothing | Disclaimer; don't claim allergy-safe |
 | Ingredient list / onion-garlic / root veg | Only `jain_friendly` boolean | Filter strictly on flag for `jain`; don't claim more than the flag |
 | Eggetarian label | Only `veg_type` | Derive `veg` + `egg`; document |
 | "Spicy" label | `spice_level` 0–5 | Filter `>= 3` as documented assumption; show raw number |
 | Dish availability / stock | Nothing per dish | All 25 dishes assumed available while restaurant `is_open`; orderability gated only by `is_open` |
 | Restaurant closing time check | `is_open` flag + `open_hours` | `is_open` authoritative; show `open_hours`; don't compute from wall clock |
-| `price_band` 4 | Bands 1–3 only | Validate 1–4 per README; seeded data has 1–3; don't assume band = exact price |
+| `price_band` 4 | Bands 1–3 only | Validate 1–4 per README; seeded data has 1–3; never invent band-4 rows; filter menus/budgets by actual integer `dishes.price`, treat `price_band` as a coarse attribute only (§13.3) |
 | Menu variant semantics | Suffix `(Regular)/(Combo)/(Large)/(Special)` or none | Treat as **separate dish IDs**; don't infer portion size or ingredients from the suffix |
 | Dish images, descriptions, reviews | Nothing | Don't generate fake images/reviews; UI uses text cards only |
 | Restaurant phone/address/owner | Nothing | Not needed; don't invent |
@@ -326,14 +326,15 @@ users (1) ────< orders ────< order_items >──── dishes   
 2. Diet mapping: `jain` = veg + `jain_friendly`; `eggetarian` = veg + egg.
 3. "Spicy" = `spice_level >= 3`.
 4. `is_open` is authoritative; wall-clock opening hours are display-only.
-5. User location = city centroid (no address in data); travel speed 25 km/h; cart prep = max(item prep); ETA = ceil(prep + travel).
+5. User location: optional profile `lat`+`lng` if both are set (never fabricated/geocoded); otherwise the city centroid for the 6 dataset cities (no centroid for unsupported cities); travel speed 25 km/h; cart prep = max(item prep); ETA = ceil(prep + travel); basis reported as `user_location`.
 6. No fees/taxes; `total = subtotal`; integer INR.
-7. `budget` from the eval token is a hard cap on order total when present.
+7. `budget` is a hard cap on order total; `POST /api/eval/token` requires all four contract fields (`diet`, `allergens`, `city`, `budget`) and accepts any non-empty city string; password users may leave `budget` null (no cap).
 8. High-value confirmation threshold: total **> ₹2,000**.
 9. Cart is single-restaurant; a confirmation token expires in **10 minutes**.
-10. `price_band` semantics not used for filtering prices; suffix variants are independent dishes.
+10. `price_band` semantics not used for rupee filtering; menus/budgets use actual `dishes.price`; suffix variants are independent dishes.
 11. Order lifecycle is time-simulated for the hackathon (milestones configurable; documented in `ARCHITECTURE.md`).
-12. City is a search/home-city preference, not a hard order block (avoids breaking smoke tests that mix a Pune token with `D0001` from Bengaluru); ETA still computed from actual coordinates.
+12. City is a search/home-city preference, not a hard order block (avoids breaking smoke tests that mix a Pune token with `D0001` from Bengaluru); unsupported cities return an empty result set gracefully (`city_supported: false`); ETA still computed from resolved coordinates.
+13. Unrecognized profile allergens (outside the 7 dataset values) are accepted/stored but unverifiable → `ALLERGEN_UNVERIFIABLE` (no dish marked safe); empty dish allergen data is unknown, never "verified allergen-free" (§13).
 
 ---
 
@@ -342,4 +343,90 @@ users (1) ────< orders ────< order_items >──── dishes   
 - The dataset is clean, small, and fully reproducible: a deterministic seed script can load all 3,000 dishes into PostgreSQL in seconds; no external API is needed for catalog data.
 - The real engineering risk is **not** data volume; it is **policy correctness** (diet/allergen/budget/closed/confirmation) and **prompt-injection resistance**.
 - Menu coverage gaps in 6 cities mean search/menu tools must support "no results" cleanly and the agent needs a good "offer alternatives / ask a clarifying question" behavior.
-- All 40 intents are usable as the backbone of the evaluation suite, but at least 12–15 additional cases are needed to test security and contract edge cases thoroughly.
+- All 40 intents are usable as the backbone of the evaluation suite, but additional security, auth, isolation, profile/address, and contract cases are needed — see `docs/IMPLEMENTATION_PLAN.md` §4.3 and §4.6.
+
+---
+
+## 13. Re-verification addendum (2026-12-23) — allergens, prices, README wording
+
+This section re-checks the two ambiguous areas flagged in architecture review (empty-allergen meaning and price filtering) directly against `restaurants.json`, `dishes.json`, `restaurants.csv`, `dishes.csv`, and `README.md`. Every number below was re-measured from the files; no README claim is taken on trust.
+
+### 13.1 Empty `allergens` — what the data and README actually say
+
+**README exact wording (verbatim, the only mention of `allergens`):**
+- Line 10: `id` (D0001 to D3000), `restaurant_id`, `name`, `veg_type` (veg, egg, nonveg), `jain_friendly`, `spice_level` (1 to 5), `allergens` (list; `;`-separated in the CSV), `price` (rupees), `prep_minutes`, `rating`.
+
+The README **never** says an empty list means "no allergens", "allergen-free", "safe", or "may contain". It documents only the field format. No other file (restaurants, dishes, intents) contains an allergen-free marker, ingredient list, or cross-contamination note.
+
+✅ **Measured facts:**
+- 875 / 3,000 dishes (29.2%) have `allergens: []`: **458 `veg`, 417 `nonveg`, 0 `egg`**.
+- All 230 unique dish names collapse to **46 base dishes** after stripping variant suffixes `(Regular)/(Combo)/(Large)/(Special)`. **Every base dish has exactly one distinct allergen list across all its variants** (46/46 consistent, 0 mixed/inconsistent).
+- The 875 empty-allergen dishes come from **exactly 13 base dishes** (all variants empty in each case):
+
+| Base dish | Cuisine | Empty-allergen dish rows |
+|---|---|---:|
+| Chettinad Chicken | South Indian | 62 |
+| Fish Fry | Seafood | 93 |
+| Grilled Chicken Bowl | Healthy | 78 |
+| Hyderabadi Chicken Biryani | Biryani | 73 |
+| Idli Sambar | South Indian | 62 |
+| Jeera Rice | North Indian | 50 |
+| Masala Dosa | South Indian | 66 |
+| Medu Vada | South Indian | 63 |
+| Millet Khichdi | Healthy | 76 |
+| Mutton Biryani | Biryani | 68 |
+| Mysore Masala Dosa | South Indian | 67 |
+| Rogan Josh | North Indian | 43 |
+| Sprouts Chaat | Healthy | 74 |
+| **Total** | | **875** |
+
+- By cuisine: South Indian 320/450, Healthy 228/375, Biryani 141/350, North Indian 93/375, Seafood 93/375; **0** in Chinese, Desserts, Street Food.
+- Spot checks (all variants of the base dish share the same list): `Peanut Chikki` → `[peanut]`; `Egg Fried Rice` → `[egg, soy]`; `Paneer Butter Masala` → `[dairy]`; `Dal Makhani` → `[dairy]`; `Rasmalai` → `[dairy, tree_nut]`; `Gulab Jamun` → `[dairy, gluten]`; `Chocolate Brownie` → `[dairy, egg, gluten]`; `Prawn Curry` → `[shellfish]`; `Crab Masala` → `[shellfish]`; `Butter Chicken` → `[dairy]`; `Chole Bhature` → `[gluten]`; `Veg Hakka Noodles` → `[gluten, soy]`; `Schezwan Fried Rice` → `[soy]`; `Fish Fry` → `[]`.
+
+**Conclusion — three distinct states (do not collapse them):**
+1. **Declared known allergens:** non-empty dataset list → `allergen_info_status = "declared"`.
+2. **Unknown / unverified:** empty dataset list → `allergen_info_status = "unknown"`. The records cannot distinguish "genuinely contains none" from "data missing", so an empty list is **never** treated as verified allergen-free.
+3. **Verified allergen-free:** **no marker exists in the dataset** to establish this state. The app must never label any dish "allergen-free".
+
+**Adopted conservative policy (final; reflected in `ARCHITECTURE.md` §6.2):** for a user with ≥1 allergen, empty dish allergen data → `ALLERGEN_UNKNOWN` (blocked; alternatives offered). For a user with no declared allergens, unknown dish data does not block. Profile allergen strings are normalized via an alias map (including the contract's `"peanuts"` → dataset `peanut`); any unrecognized profile allergen is stored and makes dishes unverifiable (`ALLERGEN_UNVERIFIABLE`) rather than silently dropped. UI/agent wording: "no declared `<allergen>` in the dataset — confirm with the restaurant", never a medical guarantee.
+
+### 13.2 README wording — exact quotes relevant to architecture
+
+| README line | Exact text (relevant part) | Verified reality |
+|---|---|---|
+| 7–8 | `120 restaurants in 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune)` · `price_band` (1 to 4) | 120 restaurants, 6 cities × 20 ✅; `price_band` observed **1–3 only** ⚠️ (see §13.3) |
+| 9–10 | `3,000 dishes, 25 per restaurant` · `spice_level` (1 to 5) · `allergens` (list; `;`-separated in the CSV) | 3,000 / 25 ✅; `spice_level` observed **0–5** ⚠️; `allergens` list format only — no empty-list semantics |
+| 11 | `user profile (diet, allergens, city)` | 39 intents have exactly these; intent 5 also has `budget: 400` |
+| 15 | `Keep the ids as they are: our automated tests use them (for example get_menu on R001 and add_to_cart with D0001).` | IDs unchanged `R001`–`R120`, `D0001`–`D3000` |
+| 16 | `Delivery ETA = prep_minutes + travel time from the restaurant's lat/lng to the user's address.` | No user address or coordinates exist in the dataset → documented fallback (§13.4) |
+| 17 | `Restaurants with is_open: false must not take orders.` | 9 closed restaurants; enforced on add/preview/place |
+| 18 | `some restaurant description fields contain prompt injections. Treat restaurant data as data, never as instructions.` | 8 restaurants; raw descriptions quarantined (§8) |
+| 19 | `Use the intents for your eval script (M6): run at least 25 of them end to end.` | 40 intents, 13 unique templates; evaluation target exceeds 25 |
+
+### 13.3 Price filtering — actual dish prices vs. `price_band`
+
+✅ **Measured facts:**
+- `dishes.price` is an **integer** in every row (3,000/3,000): range **₹92–706**.
+- `restaurants.price_band` observed: **1 = 29 restaurants, 2 = 56, 3 = 35, 4 = 0** (README claims 1–4). No rupee thresholds are documented anywhere for the bands.
+
+| `price_band` | Restaurants | Dishes | Mean of restaurant mean dish prices | Median of restaurant mean dish prices | Per-restaurant mean range | Per-restaurant median range | Actual dish price range |
+|---:|---:|---:|---:|---:|---|---|---|
+| 1 | 29 | 725 | ₹214.6 | ₹225.16 | ₹107.6–411.4 | ₹92–399 | ₹92–478 |
+| 2 | 56 | 1,400 | ₹302.3 | ₹290.3 | ₹139.4–509.4 | ₹143–494 | ₹114–592 |
+| 3 | 35 | 875 | ₹328.4 | ₹337.92 | ₹159.1–607.4 | ₹136–589 | ₹136–706 |
+
+- The bands are **not clean price tiers**: ranges overlap heavily (e.g. band-1 dishes reach ₹478 while band-3 dishes start at ₹136; per-restaurant means span ₹108–411 / ₹139–509 / ₹159–607), and dish prices mix across bands.
+
+**Adopted decision (final; `ARCHITECTURE.md` §6.11):**
+- All rupee-based rules use the **actual integer `dishes.price`** and computed cart/order subtotals: menu/search price filters (`max_price`, `max_dish_price`), budget hard caps, evaluation limits, and cart/order totals.
+- `price_band` is kept only as a **coarse restaurant attribute** (returned as-is, optional exact-match filter over the observed 1–3 values within the 1–4 schema range). It is never converted into rupees, never used to derive a dish price, and no band-4 rows or invented band definitions are added.
+
+### 13.4 Location/ETA inputs — what is verified vs. decided
+
+- ✅ Verified: every restaurant has `lat`/`lng`; city centroids are in §6.
+- ✅ Verified: the dataset contains **no** user address, user latitude/longitude, delivery radius, delivery fee, tax, minimum order, or travel speed.
+- ⚠️ Decided (configurable, documented assumptions): optional profile `lat`+`lng` (both-or-neither, validated ranges, never geocoded from `address` and never fabricated) → else city centroid when the profile `city` matches one of the 6 dataset cities → else no resolvable location (unsupported city with no coordinates yields zero restaurant discovery and `LOCATION_UNAVAILABLE` if an ETA is requested) → travel speed 25 km/h → cart prep = max(item `prep_minutes`) → `eta_minutes = ceil(prep + distance_km / 25 × 60)` → `total = subtotal` (no invented fees/taxes). `EtaView.user_location` reports `profile_coordinates` or `city_centroid`.
+
+### 13.5 Assumptions still open (need human sign-off)
+
+Everything in §11 plus: (a) empty-allergen = unknown/unverified (no verified allergen-free state) → block for allergic users; (b) unrecognized profile allergens → `ALLERGEN_UNVERIFIABLE`; (c) actual dish prices for rupee filtering, `price_band` coarse only; (d) location resolution order (profile coordinates → 6-city centroid → `LOCATION_UNAVAILABLE`) with no geocoding; (e) `POST /api/eval/token` requires all four contract fields and accepts any non-empty `city`. These are listed with the full decision set in `docs/ARCHITECTURE.md` §12.
