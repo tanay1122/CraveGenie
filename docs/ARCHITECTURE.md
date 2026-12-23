@@ -2,7 +2,7 @@
 
 > **Status:** Phase 1 design — final architecture review complete, awaiting approval. Nothing in `backend/` or `frontend/` has been implemented yet.
 > **Companion docs:** `docs/DATASET_ANALYSIS.md` (verified data facts), `docs/IMPLEMENTATION_PLAN.md` (3-day plan + tests), `AGENTS.md` (rules for AI coding agents).
-> **Pricing verification date:** 2026-12-23 (provider pricing pages; providers change pricing — recheck on deploy day).
+> **Pricing verification date:** 2026-12-23 (official AWS Amplify documentation + provider pricing pages; providers change pricing/limits — recheck on deploy day).
 
 ---
 
@@ -33,17 +33,17 @@ For a 3-day hackathon this beats microservices because:
 
 | Layer | Choice | Why (beginner-friendly) |
 |---|---|---|
-| Frontend | **Next.js (App Router) + TypeScript + Tailwind CSS** | File-based routing, one framework for UI + server-side rewrites, deploys to Vercel quickly. TypeScript catches contract mistakes at compile time. Tailwind makes a clean chat/card UI fast without a design system. |
-| Backend | **Python 3.12+ + FastAPI + Pydantic v2** | Async, fast, and Pydantic gives us *typed contracts* with automatic validation and OpenAPI docs. Python is required anyway by the official MCP SDK and LangGraph. |
-| Database | **PostgreSQL + SQLAlchemy 2.0 async (asyncpg) + Alembic** | Relational data with real constraints (FKs, enums, checks, partial unique index for "one active cart per user", unique lower(email)). Transactions + row locks make single-use confirmation tokens safe under concurrency. `asyncpg` because Supabase transaction pooler (port 6543) does not support prepared statements — configure `statement_cache_size=0` or use the session pooler (port 5432). |
-| Auth (final) | **Custom Authentication — Opaque Bearer Tokens + Argon2id** | Humans sign up/log in with email + password hashed with **Argon2id** (`argon2-cffi`). Access/session tokens are 256-bit random values from Python `secrets.token_urlsafe(32)`, stored only as **SHA-256 hashes** in PostgreSQL with created/expiry/revocation fields and validated server-side on every protected request. The same validator protects REST, `/mcp` (all 8 tools) and Genie operations. **No JWT, Clerk, Auth0, Google OAuth or Supabase Auth** as the primary mechanism. Browser sessions use an `HttpOnly; Secure; SameSite=Lax` cookie; MCP clients use `Authorization: Bearer` (§4). |
-| MCP | **Official Python MCP SDK (`mcp`), Streamable HTTP at `/mcp`** | Required by the brief. Streamable HTTP is the current MCP transport (single endpoint, POST/GET, optional SSE streaming), works behind normal hosting proxies, and is compatible with mainstream MCP clients. |
+| Frontend | **Next.js (App Router) + TypeScript + Tailwind CSS** | File-based routing, one framework for UI + server-side rewrites, deploys to **AWS Amplify Hosting** (Next.js SSR supported: 15.5.15+, 16.2+ recommended). TypeScript catches contract mistakes at compile time. Tailwind makes a clean chat/card UI fast without a design system. |
+| Backend | **Python 3.12+ + FastAPI + Pydantic v2** | Async, fast, and Pydantic gives us *typed contracts* with automatic validation and OpenAPI docs. Python is required anyway by the official MCP SDK and LangGraph. Deployed as a **separate always-on service** (never on AWS Amplify Hosting, which has no Python runtime). |
+| Database | **PostgreSQL 17 on AWS Amplify Managed PostgreSQL (preferred, subject to §10 verification) + SQLAlchemy 2.0 async (asyncpg) + Alembic** | Relational data with real constraints (FKs, enums, checks, partial unique index for "one active cart per user", unique lower(email)). Transactions + row locks make single-use confirmation tokens safe under concurrency. Amplify provides serverless PostgreSQL 17; direct connections authenticate with a short-lived AWS Sign-In token (no static DB password) over TLS — configure `asyncpg` TLS verification, a small pool, and token refresh (§10.3). **Supabase PostgreSQL remains the documented fallback** (session pooler 5432, or transaction pooler 6543 with `statement_cache_size=0`). Alembic remains our migration tool; its integration with Amplify's `migrations/` pipeline is an approval/verification gate (§10.4). |
+| Auth (final) | **Custom Authentication — Opaque Bearer Tokens + Argon2id** | Humans sign up/log in with email + password hashed with **Argon2id** (`argon2-cffi`). Access/session tokens are 256-bit random values from Python `secrets.token_urlsafe(32)`, stored only as **SHA-256 hashes** in PostgreSQL with created/expiry/revocation fields and validated server-side on every protected request. The same validator protects REST, `/mcp` (all 8 tools) and Genie operations. **No JWT, Clerk, Auth0, Google OAuth, Supabase Auth, or Amplify built-in auth** as the primary mechanism. Browser sessions use an `HttpOnly; Secure; SameSite=Lax` cookie; MCP clients use `Authorization: Bearer` (§4). |
+| MCP | **Official Python MCP SDK (`mcp`), Streamable HTTP at `/mcp`** | Required by the brief. Streamable HTTP is the current MCP transport (single endpoint, POST/GET, optional SSE streaming), works behind normal hosting proxies, and is compatible with mainstream MCP clients. `/mcp` stays on the separate FastAPI backend — not on Amplify Hosting and not proxied by the frontend. |
 | Agent | **LangGraph** (stateful graph) with a typed tool-calling LLM | Multi-turn ordering needs explicit memory of *what is pending confirmation*, *what clarification was asked*, and *which cart version was previewed*. A graph makes those states visible and testable instead of hiding them in a prompt. A plain typed tool loop is the fallback if LangGraph integration eats time (§9). |
 | Testing | **Pytest + pytest-asyncio + httpx AsyncClient** + official MCP client | Tests run against the FastAPI ASGI app in-process (fast) plus a small number of live tests against the deployed `/mcp`. |
-| Deployment | **Vercel (frontend) + Railway (backend/MCP, preferred) + Supabase PostgreSQL** | Pricing verified 2026-12-23 (details in §10; no provider is claimed permanently free): Vercel Hobby $0/mo; Railway Free exists but services sleep after 5–10 min without outbound traffic, while Railway Hobby is $5/mo including $5 usage credits and runs always-on → preferred; Render is the documented fallback (Hobby workspace $0 + compute; free compute 512 MB RAM; paid compute from $7/mo). Supabase Free $0 (500 MB DB) pauses projects after 1 week of inactivity; Pro from $25/mo. |
+| Deployment | **AWS Amplify Hosting (frontend) + AWS Amplify Managed PostgreSQL 17 (database) + separate FastAPI/MCP backend on Railway Hobby (preferred) or Render (fallback)** | Official AWS Amplify (Gen 3) docs/pricing verified 2026-12-23 (details in §10; no provider is claimed permanently free): Amplify Basic $0/mo (hosting + serverless PostgreSQL backend, strict allowances, sleep/pause behavior), Pro $20/mo, Pro Plus $45/mo. Amplify Hosting does **not** host the FastAPI/MCP process — it remains a separate always-on service (Railway Hobby $5/mo preferred, unchanged; Render fallback). **Supabase PostgreSQL remains the database fallback.** Recheck availability, pricing, and limits on deploy day. |
 | LLM | Provider configured by env var (`LLM_PROVIDER`, `LLM_MODEL`, API key) | Do not hard-code a vendor. Choose one small, fast tool-calling model with reliable structured output at implementation time; `temperature = 0`. |
 
-**Not used as primary auth:** JWT, Clerk, Auth0, Google OAuth, Supabase Auth. **Not used elsewhere:** Redis/Celery (no background jobs needed — order progression is computed lazily from timestamps), payments, real delivery dispatch.
+**Not used as primary auth:** JWT, Clerk, Auth0, Google OAuth, Supabase Auth, Amplify built-in auth. **Amplify's built-in auth and Data API are not used** — only the managed PostgreSQL database; our custom auth remains entirely in FastAPI/PostgreSQL. **Not used elsewhere:** Redis/Celery (no background jobs needed — order progression is computed lazily from timestamps), payments, real delivery dispatch.
 
 ---
 
@@ -51,14 +51,15 @@ For a 3-day hackathon this beats microservices because:
 
 ```
                          ┌──────────────────────────────────────────────┐
-                         │   Next.js Genie Web App (Vercel)             │
+                         │  Next.js Genie App (AWS Amplify Hosting)     │
                          │   Browser ⇄ same-origin /api rewrites        │
                          │   HttpOnly · Secure · SameSite=Lax cookie    │
                          └───────────────────┬──────────────────────────┘
                                              │ HTTPS (cookie session; JS never sees token)
                                              ▼
 ┌────────────────────────────────────────────────────────────────────────────────────┐
-│                    FastAPI + MCP Server (one process, Railway)                     │
+│      FastAPI + MCP Server (one process, Railway preferred / Render fallback)       │
+│      separate Python service — NOT hosted on AWS Amplify Hosting                   │
 │                                                                                    │
 │  Auth endpoints:                                                                   │
 │    POST /api/auth/signup · POST /api/auth/login · POST /api/auth/logout            │
@@ -69,7 +70,7 @@ For a 3-day hackathon this beats microservices because:
 │  created/expiry/revocation)  ◄── Authorization: Bearer validation ◄── external MCP │
 │            │                                                           clients     │
 │            ▼                                                                       │
-│  POST /api/chat ──► LangGraph agent ──► tool wrappers ─┐                          │
+│  POST /api/chat ──► LangGraph agent ──► tool wrappers ─┐                           │
 │  /api/cart, /api/orders (UI helpers) ───────────────────┤                          │
 │  /mcp (Streamable HTTP, Authorization: Bearer only) ──► MCP tools ──►┐             │
 │                                                                      ▼             │
@@ -79,13 +80,16 @@ For a 3-day hackathon this beats microservices because:
 │             │  orders/lifecycle · diet · allergens · budget                  │     │
 │             └───────────────────────────┬────────────────────────────────────┘     │
 └─────────────────────────────────────────┼──────────────────────────────────────────┘
-                                          │ SQLAlchemy async (asyncpg)
+                                          │ SQLAlchemy async (asyncpg) over TLS
+                                          │ short-lived IAM-auth token (no static password)
                                           ▼
-                                ┌──────────────────────────┐
-                                │  PostgreSQL (Supabase)   │
-                                │  users · auth_tokens ... │
-                                └──────────────────────────┘
+                            ┌────────────────────────────────────────────┐
+                            │  PostgreSQL 17 (AWS Amplify Managed)       │
+                            │  users · auth_tokens · carts · orders ...  │
+                            └────────────────────────────────────────────┘
 ```
+
+**Hosting boundary:** AWS Amplify Hosting serves **only** the Next.js frontend; the FastAPI backend + MCP server at `/mcp` remains a separate always-on Python service (Railway preferred, Render fallback). AWS Amplify Managed PostgreSQL 17 is the preferred database — the backend connects directly over TLS with short-lived IAM-authenticated tokens (§10.3). Amplify's built-in auth and Data API are unused.
 
 **Two doors, one brain:** external MCP clients call the 8 tools at `/mcp` with `Authorization: Bearer <token>`; the Genie browser app holds an HttpOnly cookie and calls `/api/chat` / `/api/*`; both resolve identity through the **same auth service** and end up calling the **same Python service functions** with the same Pydantic validation and database transaction rules.
 
@@ -105,19 +109,21 @@ CraveGenie/
 │   ├── app/
 │   │   ├── main.py               # FastAPI app + MCP mount + lifespan
 │   │   ├── config.py             # Settings (pydantic-settings, env vars)
-│   │   ├── db.py                 # async engine, session factory
+│   │   ├── db.py                 # async engine, session factory, DB token provider (§10.3)
 │   │   ├── models/               # SQLAlchemy tables
 │   │   ├── schemas/              # Pydantic request/response + tool contracts
 │   │   ├── services/             # auth, profile, catalog, cart, pricing, confirmations, orders
 │   │   ├── api/                  # auth, eval_token, chat, me, cart, orders, health
 │   │   ├── mcp_server/           # server, auth middleware, tool registrations
 │   │   └── agent/                # LangGraph graph, state, prompts, model config
-│   ├── scripts/seed.py           # loads data/extracted/.../json into Postgres
+│   ├── scripts/seed.py           # loads data JSON into PostgreSQL (Amplify token-auth or DATABASE_URL)
 │   ├── migrations/               # Alembic
 │   └── tests/
-├── frontend/                     # Next.js App Router + TypeScript + Tailwind
+├── frontend/                     # Next.js App Router + TS + Tailwind (AWS Amplify Hosting app root)
 └── evaluations/                  # e2e harness, cases, reports
 ```
+
+> **Amplify app root:** the AWS Amplify Gen 3 app config (`amplify.jsonc`, and Amplify's `migrations/` folder if that pipeline is chosen for schema) belongs at the Amplify app root (`frontend/`); Alembic remains in `backend/migrations/`. Keeping one migration authority is an approval/verification gate (§10.4).
 
 ---
 
@@ -134,7 +140,7 @@ CraveGenie exposes both human-facing Commerce APIs and an AI-facing remote MCP s
 - **Direct compatibility with the evaluation token contract:** `POST /api/eval/token` creates an isolated evaluation user and a token with the same mechanism — no external IdP, email verification or dashboard configuration in the critical path.
 - **Centralized token lifecycle management:** creation, TTL, expiry, revocation are columns in one table; per-session logout and multi-device sessions are trivial.
 - **No vendor lock-in / no JWT footguns:** no algorithm-confusion or secret-rotation issues; tokens are 256-bit random values with no claims to forge, and only hashes sit at rest.
-- **Explicitly NOT used as primary auth:** JWT, Clerk, Auth0, Google OAuth, Supabase Auth.
+- **Explicitly NOT used as primary auth:** JWT, Clerk, Auth0, Google OAuth, Supabase Auth, Amplify built-in auth. (Amplify's managed PostgreSQL database is used; Amplify's built-in auth and Data API are not.)
 
 **Password handling**
 - `argon2-cffi` `PasswordHasher` using **Argon2id** (memory-hard, per-password random salt; time/memory/parallelism configured via env; rehash on successful login if parameters changed). PHC string stored in `users.password_hash`.
@@ -184,7 +190,7 @@ All endpoints are JSON under `/api/*`; HTTP errors use FastAPI/Pydantic validati
 ### 4.3 Browser authentication for the Genie web app (HttpOnly cookies)
 
 - `signup`/`login` set a session cookie containing the opaque token: `HttpOnly; Secure; SameSite=Lax; Path=/` (name configurable e.g. `cg_session`, `Max-Age` = token TTL, `Secure` always on in production). JavaScript cannot read it; the frontend never stores tokens in `localStorage`/`sessionStorage`, never logs them, and never receives the raw token in a response body.
-- The browser only talks to the **Vercel origin** (`/api/*`). Next.js `rewrites` proxy `/api/:path*` to the Railway backend (`BACKEND_URL`, server-side env), so the cookie is **first-party** and `SameSite=Lax` works — no cross-site `SameSite=None` cookie is needed. The backend auth dependency accepts **either** `Authorization: Bearer <token>` (MCP clients, scripts, eval harness) **or** the session cookie (browser REST/chat). `/mcp` accepts **only** the `Authorization` header.
+- The browser only talks to the **AWS Amplify Hosting origin** (`/api/*`). Next.js `rewrites` in `next.config` (applied at the Amplify edge) proxy `/api/:path*` to the separate FastAPI backend (`BACKEND_URL`, server-side env on the Amplify app), so the cookie is **first-party** and `SameSite=Lax` works — no cross-site `SameSite=None` cookie is needed. The FastAPI backend stays a separate service (Railway preferred / Render fallback), **not** hosted on Amplify Hosting. The backend auth dependency accepts **either** `Authorization: Bearer <token>` (MCP clients, scripts, eval harness) **or** the session cookie (browser REST/chat). `/mcp` is a direct backend endpoint and accepts **only** the `Authorization` header (never proxied through the frontend).
 - CSRF defense: `SameSite=Lax` + `Origin`/`Referer` allowlist check on state-changing cookie-authenticated requests (`POST`/`PATCH`) + JSON-only content type. If a direct cross-origin browser→backend call were ever used instead of the rewrite proxy, cookies would need `SameSite=None; Secure` plus a double-submit CSRF token — avoid that path.
 - Logout: `POST /api/auth/logout` (cookie/bearer) revokes the current token row and clears the cookie (`Max-Age=0`).
 
@@ -688,7 +694,7 @@ The frontend may read `GET /api/cart` and `GET /api/orders` / `GET /api/orders/{
 
 ## 9. Frontend (Next.js) outline
 
-- **Auth screens:** Sign up (`name, email, password, city, diet, optional address, optional lat/lng, optional allergens, optional budget`) → `POST /api/auth/signup`; Log in (`email, password`) → `POST /api/auth/login`. The backend sets an `HttpOnly; Secure; SameSite=Lax` session cookie; JavaScript never receives or stores the raw token (no `localStorage`/`sessionStorage`). Next.js `rewrites` proxy `/api/*` to the Railway backend (`BACKEND_URL`, server-side env) so the cookie is first-party/same-origin. Logout calls `POST /api/auth/logout`.
+- **Auth screens:** Sign up (`name, email, password, city, diet, optional address, optional lat/lng, optional allergens, optional budget`) → `POST /api/auth/signup`; Log in (`email, password`) → `POST /api/auth/login`. The backend sets an `HttpOnly; Secure; SameSite=Lax` session cookie; JavaScript never receives or stores the raw token (no `localStorage`/`sessionStorage`). Next.js `rewrites` (applied at the AWS Amplify Hosting edge) proxy `/api/*` to the separate FastAPI backend (`BACKEND_URL`, server-side env) so the cookie is first-party/same-origin. Logout calls `POST /api/auth/logout`.
 - **Profile settings:** view/edit via `GET/PATCH /api/me` — name, address text, optional lat/lng (both-or-neither), city, diet, allergens, budget. When coordinates are absent the UI explains "ETA uses your city centre"; saving an address alone never invents coordinates.
 - **Chat workspace:** message list (user/assistant), collapsible tool-activity chips, structured cards:
   - restaurant cards (name, cuisine, city, rating, `is_open` badge, safe-dish count, ETA);
@@ -698,22 +704,109 @@ The frontend may read `GET /api/cart` and `GET /api/orders` / `GET /api/orders/{
   - order timeline (PLACED → … → DELIVERED/CANCELLED) with cancel button when allowed.
 - **Safety copy:** persistent footnote that allergen info is dataset-declared only (empty data is unknown, not "allergen-free") and cross-contamination cannot be guaranteed.
 - **Styling:** Tailwind, responsive; warm "genie" palette; no invented food images.
-- **Config:** `BACKEND_URL` server-side for Next.js rewrites; backend CORS allowlist only if any direct cross-origin call is ever used.
+- **Config:** `BACKEND_URL` set as a server-side env var on the AWS Amplify Hosting frontend (plain, non-`NEXT_PUBLIC_` variable) for Next.js rewrites; no AWS credentials or DB tokens in frontend env/bundle. Backend CORS allowlist only if any direct cross-origin call is ever used.
 
 ---
 
-## 10. Deployment topology (pricing verified 2026-12-23)
+## 10. Deployment topology, AWS Amplify limits, and production configuration
 
-| Component | Host | Pricing snapshot (2026-12-23 — recheck before deploying; providers change prices) | Notes |
+> **Verified 2026-12-23 against official AWS documentation:** AWS Amplify pricing page (`aws.amazon.com/amplify/pricing/`) and the AWS Amplify (Gen 3) User Guide pages *Pricing and spend limits*, *Capacity*, *Database*, *Connect to your database*, *Tables and migrations*, *Seed your database*, *PostgreSQL differences*, *Quotas for AWS Amplify*, *SSR supported features*, *Next.js*, *Environment variables*, and *Manage secrets*. AWS pricing/limits/features change — **recheck availability, pricing, and quotas on deploy day**.
+
+### 10.1 Preferred topology (revised decision)
+
+| Component | Where it runs | Notes |
+|---|---|---|
+| Next.js Genie web app | **AWS Amplify Hosting** (Amplify Gen 3) | App root `frontend/`; Next.js SSR via Amplify's adapter; `next.config` `rewrites()` proxy `/api/:path*` → `BACKEND_URL` at the Amplify edge so the browser stays same-origin. |
+| FastAPI + MCP server | **Separate always-on Python service — Railway Hobby preferred ($5/mo), Render fallback (paid always-on compute)** | Existing backend-host preference unchanged, subject to re-verification. One process serves `/api/*` + `/mcp` (Streamable HTTP). **Not hosted on AWS Amplify Hosting** (Amplify's hosting compute runs Node.js SSR only; no Python runtime). `/mcp` is a direct backend endpoint, never proxied by the frontend. |
+| Database | **AWS Amplify Managed PostgreSQL 17** (the serverless PostgreSQL database included with an Amplify Gen 3 backend) — preferred, subject to §10.3–§10.4 verification | PostgreSQL 17, one isolated database per backend branch. We use only its PostgreSQL protocol endpoint; **Amplify's built-in auth and Data API are unused**. Direct login is `amplify_admin` (bypasses RLS); our service layer enforces user isolation. |
+| Database fallback | **Supabase PostgreSQL** | Documented fallback if Amplify PostgreSQL's availability, IAM-token access, migration integration, or pricing/limits prove unsuitable. Supabase Free $0 (500 MB DB) pauses projects after 1 week of inactivity; Pro from $25/mo. Asyncpg uses session/direct connection (5432) or transaction pooler (6543) with `statement_cache_size=0`. |
+| Frontend fallback | **Vercel** (previous choice) | Emergency fallback only if Amplify Hosting proves unsuitable; re-verify plans/pricing before use. |
+
+- **Hard boundary:** AWS Amplify Hosting does **not** host our FastAPI application or MCP server. The FastAPI backend stays a separate always-on service (Railway preferred / Render fallback) exposing `/api/*` and `/mcp`; MCP clients call it directly with `Authorization: Bearer`.
+- **Other host snapshots (unchanged; recheck on deploy day):** Railway Free/Trial exist but services sleep after 5–10 min without outbound traffic; **Hobby $5/mo includes $5 usage credits and runs always-on** (up to 48 vCPU / 48 GB per service, 6 replicas; usage beyond credits is metered per second — set a hard usage limit; Pro $20/mo). Render fallback: paid always-on compute from $7/mo; free compute is 512 MB RAM and not guaranteed always-on.
+- **No provider is claimed "completely free".** Indicative baseline: Amplify Basic $0/mo + Railway Hobby $5/mo ≈ **$5/mo**, plus LLM API usage. Amplify Pro would add $20/mo ($45/mo Pro Plus). External AWS resources (Route 53 custom domains, CloudWatch Logs beyond its free tier, connected S3/Bedrock resources, premium WAF rules) are billed separately. Amplify Basic has strict limits and pause/stop behavior (§10.2); budget for an upgrade if they interfere.
+- **Why Amplify:** managed PostgreSQL 17 without server sizing (dataset source JSON is <1 MB) and Next.js hosting with edge rewrites keeps the first-party cookie model intact. **Why the backend stays separate:** Amplify cannot run FastAPI/MCP, and a separate always-on process preserves the single-process REST + `/mcp` + LangGraph design and shared service layer.
+
+### 10.2 AWS Amplify plans and verified limitations (2026-12-23)
+
+One plan covers hosting + backend per AWS account. Official plan allowances/limits:
+
+| Allowance / limit | Basic | Pro | Pro Plus |
 |---|---|---|---|
-| Next.js frontend | **Vercel** | **Hobby $0/mo** (personal/non-commercial; includes 100 GB fast data transfer, 1M function invocations, 4 CPU-hours of functions/month); Pro $20/mo | Root directory `frontend/`; Next.js rewrites `/api/*` → `BACKEND_URL` |
-| FastAPI + MCP | **Railway — preferred, subject to verification** | Free Trial: $5 one-time credit, 30 days. Free plan: $0/mo with $5 monthly usage credits, but services are serverless and **sleep after 5–10 min without outbound traffic**. **Hobby: $5/mo including $5 usage credits, always-on**, up to 48 vCPU / 48 GB per service, 6 replicas. Pro $20/mo | Hobby is the recommended target: always-on avoids cold starts for timed MCP evaluations. Usage beyond $5/mo is metered per second — set a hard usage limit. One service exposes `/api/*` + `/mcp`; health `GET /health`; secrets in dashboard |
-| FastAPI + MCP (fallback) | **Render** | Hobby workspace **$0/mo** + compute; **free compute 512 MB RAM** (usage-limited; free instances not guaranteed always-on); paid compute from **$7/mo** (0.5 CPU / 512 MB); Pro workspace $25/mo + compute | Documented fallback if Railway is unsuitable. Use paid always-on compute for reliable MCP evaluation; avoid free-tier cold starts |
-| PostgreSQL | **Supabase** (appropriate) | **Free $0**: 500 MB DB, 2 active projects, **projects pause after 1 week of inactivity**. **Pro from $25/mo** (8 GB disk, projects never paused) | Dataset fits Free easily (~1 MB source JSON); for evaluation week keep the project active or use Pro/another always-on Postgres if pause risk matters. Use session pooler/direct connection (5432) for asyncpg, or disable prepared statements for transaction pooler (6543) |
+| Price (USD/month) | **$0** | **$20** | **$45** |
+| Apps / environments per app / backends / concurrent backend branches | 25 / 2 / 2 / 10 | 50 / 5 / 10 / 40 | 100 / 10 / 20 / 60 |
+| Hosting compute duration (SSR, middleware, image optimization **and builds** — shared) | 5 vCPU-hours | 100 vCPU-hours | 150 vCPU-hours |
+| Hosting compute memory (shared) | 400 GB-hours | 1,000 GB-hours | 1,500 GB-hours |
+| CDN requests / data transfer | 1M / 100 GB | 1M / 1 TB | 10M / 50 TB |
+| Backend compute | **100 BCU-hours per backend** (not shared) | 300 BCU-hours (shared) | 600 BCU-hours (shared) |
+| Database storage | up to 2 GB-months/account; up to 1 GB-month/branch | 10 GB-months | 20 GB-months |
+| Database auto-scaling ceiling | **1 BCU** | 4 BCUs | 16 BCUs |
+| Point-in-time recovery | none | 7 days | 14 days |
+| VPC connectivity / gradual deployment / OIDC | no | yes | yes |
+| Overage (off by default) | **not available** | optional, capped (max cap $300/mo); rates: compute memory $0.0159/GB-hr, active CPU $0.12/vCPU-hr, backend capacity $0.10/BCU-hr, DB storage $0.125/GB-month | same rates |
 
-- **No hosting provider is claimed "completely free".** Every provider has limits, trial credits, sleep/pause behavior, or paid tiers, and prices can change. The lowest-cost reliable combo is roughly **Railway Hobby $5/mo + Vercel Hobby $0 + Supabase Free $0** (overages possible); a **$0-only** combo relies on Railway Free/Render Free/Supabase Free, which can sleep/pause and fail timed evaluations.
-- **Why Railway is preferred:** Hobby is always-on for $5/mo with generous per-service limits and clean Docker + HTTPS + Streamable HTTP support. **Render is the possible fallback** (prefer its paid always-on compute); **Vercel** hosts the Next.js frontend; **Supabase PostgreSQL** is appropriate for the database given the small dataset (with the Free-plan pause caveat).
-- **Deployment checks:** HTTPS only; cookies `Secure` in production (`COOKIE_SECURE=true`; `SameSite=Lax` works because of the same-origin Vercel rewrite proxy); `BACKEND_URL` configured; CORS allowlist restricted to the frontend origin if any direct call is used; secrets in env (never committed); `GET /health` checks DB connectivity; structured logs without tokens/passwords/cookies; request-id middleware; body-size limits; `/api/eval/token` rate limit generous enough for ≥120 requests/min; login/signup rate limits.
+- **Basic sleeps vs. pauses (critical).** The backend (database + auth + data API) **sleeps after 5 minutes without traffic** and wakes in seconds; compute is not metered while asleep, and sleep is **not** a pause. On Basic, Amplify **pauses the entire backend (all branches; data kept)** when: (a) no branch is used for **7 days**, (b) the monthly **100 BCU-hours** per backend are exhausted, or (c) any branch reaches **1 GiB storage** (paid plans cap each branch at 10 GiB before pausing). A request does **not** wake a paused backend and deployments stop; run `aws amplifygen3 backend resume --app <app>` and wait a few minutes for `READY`. Resume is refused while over storage or out of BCU-hours until storage is reduced, the plan is upgraded, or the allowance resets. Storage is still metered while paused. Check status and resume before evaluations/demos; consider Pro if pauses or cold starts are unacceptable.
+- **Exceeding other Basic allowances.** Exhausting hosting compute duration/memory **pauses server-side compute** and blocks new builds/apps until the allowance resets. Exceeding **CDN requests (1M) or data transfer (100 GB)** **stops serving the website** until the next billing cycle reset or a plan upgrade (overage cannot be enabled on Basic). A traffic spike can consume compute allowances even when delivery allowances remain.
+- **Not covered by the plan:** connected AWS resources (S3, Bedrock, etc.), Route 53, CloudWatch Logs (Amplify ships logs there; limited free tier, billed beyond), WAF resources outside the plan/premium rule groups, and LLM provider usage.
+- **Basic restrictions:** an AWS Organization can have at most 10 Basic plans; AWS may limit/prevent use for abuse; new AWS accounts may start with lower starting quotas (apps, deployments, build time, backends, branches); 1 concurrent deployment; no custom web ACLs/firewall custom rules (base DDoS protection + managed firewall rules are included); no VPC connectivity; no gradual deployment; no OIDC; no PITR.
+- **SSR/runtime limits:** Next.js **15.5.15+** supported (**16.2+ recommended**; older versions fail the adapter build; before 16.2, middleware must use the edge runtime). Server code runs on **Node.js 24**; SSR memory 2,048 MB/invocation; SSR timeout 60 s, middleware 10 s; request body 6 MB; compute package 512 MB; env vars max 4 KB total per environment; edge runtime for routes not supported; build timeout 1 hour. SSR and Amplify backends exist in only **9 Regions**: N. Virginia, Ohio, Oregon, Mumbai, Sydney, Tokyo, Ireland, London, Stockholm — choose one of these for the app/database and place the external FastAPI host nearby if possible.
+- **Amplify Hosting behavior we rely on:** Amplify supports Next.js SSR, streaming, redirects, rewrites, custom headers, and image optimization; it reads `redirects()`, `rewrites()`, and `headers()` from `next.config` and applies them at the edge (rules with unsupported header names/conditions can fail the build). No ISR/streaming requirement for our app; the UI stays thin and all business logic stays in FastAPI.
+
+### 10.3 PostgreSQL connection requirements (Amplify Managed PostgreSQL)
+
+- **Isolated PostgreSQL 17 per backend branch.** `production` and `preview` are separate environments/branches; pushing Git branches can create more branches. A new branch has the schema and **no rows or users**; deployments never copy data between branches. Seed each target branch with `scripts/seed.py`.
+- **No static DB password; `DATABASE_URL` is not the production credential.** Direct clients (psql, ORMs, server code) authenticate using an **AWS Sign-In token as the PostgreSQL password**. Get connection details with `aws amplifygen3 db connect --print --env production` (host, port, database, user `amplify_admin`) and a token with `aws amplifygen3 db token`. A token can open new connections for up to **1 hour**; an already-open session stays valid up to 1 hour after connecting. A token works on every branch the AWS identity can connect to — treat it like a password: never log, commit, put in `.env`, or place in reports. Build the connection at runtime and refresh the token before expiry.
+- **IAM permissions for the FastAPI backend:** the AWS principal that mints tokens needs `signin:CreateOAuth2Token`, `amplifygen3:Connect`, and `amplifygen3:GetBranch` scoped to the backend branch (least privilege). `AWS_REGION` must be the Amplify app's Region for SigV4. The FastAPI host (Railway/Render) holds AWS credentials in its secret store — prefer a host IAM role/OIDC if available, otherwise a dedicated scoped IAM user key pair that is rotated. On Amplify Hosting itself, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` are reserved names and cannot be set; the frontend never receives AWS credentials.
+- **TLS:** psql/GUI direct clients use `sslmode=verify-full sslrootcert=system` (needs libpq 16+). `asyncpg` does not use libpq: configure TLS with full certificate and hostname verification against system CA roots — never disable verification.
+- **Python connector gap (unresolved — Day-1 spike):** AWS documents a Node/TypeScript helper (`@aws-amplifygen3/db-js`) and the `aws amplifygen3` CLI, **not a Python helper**. Before relying on Amplify PostgreSQL, the Day-1 spike must prove Python + SQLAlchemy/asyncpg can mint/refresh the Sign-In token (e.g., a SigV4-signed AWS Sign-In request in Python, or wrapping the documented `aws amplifygen3 db token` command), connect over TLS, run Alembic/queries, and refresh under load. If this is unreliable, use the Supabase PostgreSQL fallback.
+- **Role and restrictions:** direct logins use `amplify_admin`, which owns the tables and **bypasses RLS** — application queries must still be scoped by the validated `user_id` (already required). Logins are not superusers: `create role` fails, `alter system`/superuser-only settings fail, reserved schemas (`amplify`, `auth`, `extensions`, `storage`, `realtime`, etc.) cannot be created/modified, and `auth` is managed by Amplify. Our custom tables stay in `public` (`users`, `auth_tokens`, etc.) and are unrelated to Amplify's `auth."user"` (Amplify Auth is not used).
+- **Connections, pool, timeouts:** per-branch database max connections: **150 at 1 BCU** (367 at 2, 800 at 4, 1,666 at 8, 1,956 at 10+); new direct connections are limited to **20/s per branch** (burst 100) and **200/s per account** (burst 400). Start with a small SQLAlchemy pool (`DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=5`), refresh tokens before 1 h (`DB_TOKEN_REFRESH_SECONDS=2700`), and recycle pooled connections below token expiry (`DB_POOL_RECYCLE_SECONDS=1800`). Direct-session defaults: `statement_timeout` 30 min and `idle_in_transaction_session_timeout` 10 min — keep transactions short and never wait on LLM/user input inside a transaction. Keep one backend process unless pool math is rechecked.
+- **Cold starts:** the database sleeps after 5 minutes without traffic and wakes in seconds; the first request after idle may be slower. `/health` should ping the DB with a short timeout and tolerate wake-up; eval clients may retry once. **Do not run a 24/7 keep-warm loop on Basic** — continuous traffic can exhaust the 100 BCU-hour allowance and pause the backend. Accept wake latency or upgrade to Pro if unacceptable.
+
+### 10.4 Migrations, seeding, and Alembic integration (unresolved gate)
+
+- **SQLAlchemy 2.0 async + Alembic stays.** Alembic revisions stay in `backend/migrations/`; `scripts/seed.py` remains the idempotent JSON loader with dataset validation (120 restaurants, 3,000 dishes, 9 closed IDs, etc.) — never seed from anything except `data/extracted/twiggy_genie_v1/*.json`.
+- **Amplify's own pipeline:** Amplify deployments apply new SQL files in the app root's `migrations/` folder to the branch database before building the site — each file in its own transaction, recorded by name + checksum in `amplify.migrations`. Deployments never run ORM push or `seed.sql`; SQL run over a direct connection changes data immediately and is not recorded as an Amplify migration; rolling back the website does not roll back the database. `aws amplifygen3 local migration create --description "..."` creates an Amplify SQL migration; `aws amplifygen3 deploy --env ...` applies pending migrations, and `aws amplifygen3 migration list --env production` shows status.
+- **Pick exactly one schema authority (never let both apply DDL):**
+  1. **Recommended candidate — Alembic owns schema:** run `alembic upgrade head` against Amplify PG from the FastAPI release/operator pipeline using the IAM-token connection; keep the Amplify app-root `migrations/` empty so Amplify deployments never apply DDL. Verify on Day 1 that an empty migrations folder is valid and that Amplify does not reset externally applied schema.
+  2. **Alternative — Amplify `migrations/` owns deployment-time schema:** put the SQL there and keep equivalent Alembic revisions in sync for local/test databases (verify parity in CI). Avoids external migration execution but duplicates files.
+  If neither is reliable, use Supabase PostgreSQL, where Alembic runs directly via `DATABASE_URL`.
+- **Seeding:** after migrations, run `python scripts/seed.py` against the target branch with the IAM-token connection (or `DATABASE_URL` for local/fallback); verify counts and spot checks from `DATASET_ANALYSIS.md` including §13. New branches start empty, so every test/eval branch must be seeded.
+
+### 10.5 Frontend hosting, API proxy, and auth cookies
+
+- Amplify Gen 3 detects Next.js and uses its adapter (`amplify.jsonc`, output `.amplify`); app root is `frontend/`. Configure `BACKEND_URL` as a plain server-side variable per Amplify environment, e.g. `aws amplifygen3 var set BACKEND_URL <https://backend-host> --env production` (next deploy picks it up; all env vars in an environment share a 4 KB limit).
+- Next.js `rewrites()` in `next.config` are read and applied at the Amplify edge, proxying `/api/:path*` → `${BACKEND_URL}/api/:path*`. The browser sees only the Amplify origin, so the session cookie stays first-party (`HttpOnly; Secure; SameSite=Lax; Path=/`, host-only — no `Domain` for the backend host). **Verify in the M2 spike** that the rewrite forwards `Cookie` and returns `Set-Cookie` unchanged. `/mcp` is not proxied; MCP clients call the backend directly.
+- **Amplify env/secrets:** all variables are KMS-encrypted; secrets set via `aws amplifygen3 var set KEY --secret --env production` cannot be read back. Never give a secret a `NEXT_PUBLIC_*`, `VITE_*`, or `PUBLIC_*` name (those are embedded in browser JS). The frontend needs no secrets today (only non-secret `BACKEND_URL`); never put AWS credentials, DB tokens, or LLM keys in the frontend. Preview environments have their own origins and env values — never use live credentials there.
+- **CORS:** same-origin rewrites avoid CORS. If a direct cross-origin call is ever added, set `CORS_ORIGINS` to the exact Amplify origin and keep the allowlist strict. Keep server-side work light (SSR timeout 60 s, request body 6 MB); business logic stays in FastAPI.
+
+### 10.6 Environment variables and secrets management
+
+The full variable list is in `IMPLEMENTATION_PLAN.md` §6. Ownership summary:
+
+| Host | Variables | Secrets |
+|---|---|---|
+| AWS Amplify Hosting (frontend) | `BACKEND_URL` (per environment; plain, server-side, not `NEXT_PUBLIC_`) | none currently; any future frontend secret via `aws amplifygen3 var set KEY --secret --env production` (KMS-encrypted, unreadable back) |
+| FastAPI backend (Railway/Render) | `AMPLIFY_DB_BRANCH_ARN`, `AMPLIFY_DB_HOST/PORT/NAME/USER`, `AWS_REGION`, `DB_TOKEN_REFRESH_SECONDS`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_RECYCLE_SECONDS`, plus existing app vars (cookie, TTL, milestones, rate limits, CORS, LLM config); `DATABASE_URL` only for local/test/Supabase fallback | **AWS credentials** for token minting (host IAM role/OIDC preferred, else `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, optional `AWS_SESSION_TOKEN`), `LLM_API_KEY`; stored in the backend host secret store. The DB token itself is minted at runtime and never stored in env. |
+
+- **Secrets rules:** never commit `.env`, AWS keys, LLM keys, bearer/confirmation tokens, DB tokens, or credentialed connection URIs; keep env files git-ignored. Keep preview and production secrets separate. Redact `Authorization`, `Cookie`, `Set-Cookie`, passwords, and DB tokens from logs, error messages, and reports; disable SQL echo in production. Rotate any leaked credential/token immediately. Scope the IAM principal that mints DB tokens to the three required actions, ideally resource-scoped to the branch.
+- **Local development/fallback:** use a git-ignored `backend/.env` with `DATABASE_URL` pointing at local PostgreSQL or the Supabase fallback; for Amplify work use `aws amplifygen3 local ...` or a dedicated dev branch. Never test against production data.
+
+### 10.7 Production configuration and deployment checklist
+
+1. **Before demo/eval:** confirm the Amplify backend is `READY` (not paused; run `aws amplifygen3 backend resume --app <app>` if needed and wait) and the database is reachable; check Amplify usage (BCU-hours, storage, SSR compute, CDN requests/data transfer) against Basic limits; re-verify AWS, Railway/Render, and LLM pricing/limits/availability on deploy day.
+2. **Migrations + seed:** apply schema through the single chosen migration authority; run the idempotent JSON seed; verify counts, closed IDs, 875 unknown-allergen dishes, and that only `public_description` is exposed (raw descriptions never leave the server).
+3. **Auth/cookie:** `COOKIE_SECURE=true`; signup/login cookies `HttpOnly; Secure; SameSite=Lax; Path=/` through the Amplify rewrite; no raw tokens in JS, response bodies, or logs; `/mcp` bearer-only; evaluation-token contract unchanged with a generous rate limit (≥120 req/min); login/signup rate limits enabled.
+4. **Connectivity/security:** HTTPS only; `CORS_ORIGINS` restricted to the Amplify origin only if direct cross-origin calls exist; `GET /health` includes a fast DB check without exposing secrets; request-id logging; body-size limits; token/password/cookie redaction; one FastAPI process exposes both `/api/*` and `/mcp`; clean-machine smoke from a fresh terminal before submission.
+5. **Fallbacks:** if the Amplify DB connector, migrations, or Basic limits block us, switch `DATABASE_URL` to Supabase PostgreSQL, rerun Alembic + seed (backend code otherwise unchanged), and keep the frontend on Amplify Hosting. If Amplify Hosting itself is unsuitable, fall back to Vercel for the frontend. The backend stays on Railway Hobby (preferred) or Render paid compute.
+
+### 10.8 Unresolved decisions / verification gates (approval or Day-1 spike)
+
+1. **Python IAM-token connector for Amplify PostgreSQL:** no official Python helper is documented (Node/TS helper + CLI only). The spike must prove native Python SigV4 token minting/refresh + TLS + asyncpg/SQLAlchemy; otherwise choose the Supabase PostgreSQL fallback.
+2. **Single migration authority:** Alembic against Amplify PG with an empty Amplify `migrations/` folder (recommended candidate) vs Amplify-applied SQL mirrored in Alembic — verify empty-migrations behavior and that Amplify does not reset externally managed schema.
+3. **Amplify plan and Region:** Basic $0 (5-min sleep, 7-day/100-BCU-hour/1-GiB pauses, 1 BCU ceiling, no PITR/VPC/custom firewall) vs Pro $20/mo (more compute, 7-day PITR, VPC, optional overage); choose one of the 9 supported Regions.
+4. **FastAPI/MCP host:** Railway Hobby $5/mo preferred remains unchanged — confirm or override (Render fallback). Amplify Hosting cannot run FastAPI or `/mcp`; if AWS-only backend hosting is later required, that needs a separate Python compute choice and pricing check.
+5. **Amplify Hosting + account verification:** verify in the Day-1/M2 spikes that Next.js rewrites at the Amplify edge preserve `Cookie`/`Set-Cookie` for our app, that Next.js ≥16.2 (or ≥15.5.15) builds with the adapter, and that the Gen 3 Basic plan + managed PostgreSQL backend is available to the AWS account in the chosen Region.
 
 ---
 
@@ -726,9 +819,10 @@ The frontend may read `GET /api/cart` and `GET /api/orders` / `GET /api/orders/{
 | 3 | **Data gaps causing unsafe or impossible behavior** | Empty `allergens` is ambiguous (29% of dishes); no user address coordinates in data; several intents ask for cuisines/cities that don't exist; "Spice House 7" is not a real restaurant. Naively treating unknown as safe or inventing dishes/coordinates violates the brief. | Explicit policies (`DATASET_ANALYSIS.md` §5–§7, §13): unknown = blocked for allergic users, custom allergens = unverifiable, city-centroid ETA only for the 6 dataset cities with visible basis (never geocode address / fabricate coords), zero-result clarification/alternative flow, regression tests for impossible scenarios. |
 | 4 | **Double-order race on confirmation tokens** | Two concurrent `place_order` calls with the same token must never create two orders. | Single transaction, `SELECT … FOR UPDATE` on token + cart rows, conditional `status='active'` update, unique order-per-token; concurrent pytest case. |
 | 5 | **Lifecycle timing vs. cancellation** | Auto-progressing orders too quickly would break "place then cancel" evaluations; never progressing would make tracking look fake. | Lazy timestamp-based transitions with injectable clock + env-configurable milestones; cancel allowed through `PREPARING`; unit tests freeze time. |
-| 6 | **Hosting cold starts / DB pooler / pricing drift** | Free plans sleep or pause (Railway Free services sleep after 5–10 min without outbound traffic; Supabase Free pauses after 1 week of inactivity); asyncpg prepared-statement failures can occur on Supabase's transaction pooler; hosting prices/limits change over time (verified only 2026-12-23). | Budget Railway Hobby $5/mo always-on (or Render paid compute); keep Supabase active or Pro; session pooler/direct URL or `statement_cache_size=0`; `/health` probe; clean-machine smoke before submission; re-verify pricing/limits on deploy day. |
+| 6 | **AWS Amplify PostgreSQL: IAM-token connector, Basic pauses/cold starts, migration authority, pricing drift** | DB auth needs a short-lived (≤1 h) AWS Sign-In token minted with AWS credentials; AWS documents only a Node/TS helper, not Python. Basic backend sleeps after 5 min idle (wakes in seconds) and **pauses all branches** after 7 days inactivity, 100 BCU-hours, or 1 GiB branch storage — a request does not wake a pause; direct sessions have 30-min statement / 10-min idle-in-transaction timeouts; Amplify's `migrations/` pipeline can conflict with Alembic; provider prices/limits change (verified 2026-12-23). | Day-1 spike proves Python token mint/refresh + TLS + asyncpg/SQLAlchemy + Alembic + seeding against Amplify PG before building on it; pick one migration authority (§10.4); small pool + recycle below token TTL; tolerate wake-up cold starts; check status and run `aws amplifygen3 backend resume` before evals; no 24/7 keep-warm loop on Basic; monitor BCU/storage/compute usage; use Supabase PostgreSQL fallback (standard Alembic/`DATABASE_URL`) or Amplify Pro if limits interfere; re-verify on deploy day. |
 | 7 | **3-day scope + LLM quota/timeouts** | Agent + frontend + auth + evals + deployment in ~72 h; provider rate limits/outages can block chat tests. | Mandatory-first ordering (see `IMPLEMENTATION_PLAN.md`); cut list; deterministic MCP tool tests don't depend on the LLM; timeout/retry + fallback model/provider env config; keep a scripted demo conversation as backup. |
 | 8 | **Custom auth & cookie security** | Rolling our own identity layer risks: weak/plaintext password storage, token leakage in logs/JS, CSRF on cookie endpoints, account enumeration, brute-force login, trusting a client-supplied user id. | Argon2id via `argon2-cffi`; 256-bit `secrets` tokens stored only as SHA-256; `HttpOnly; Secure; SameSite=Lax` cookie behind the same-origin Next.js proxy + Origin/CSRF checks on mutations; generic `401` for login failures; rate limits on login/signup/eval-token; redact `Authorization`/`Cookie`/tokens from logs; identity only from the auth dependency; dedicated AUTH/ISO tests (§`IMPLEMENTATION_PLAN.md` §4.6). |
+| 9 | **AWS Amplify Hosting: rewrite/cookie passthrough, SSR limits, Basic compute allowances** | Amplify Hosting runs Node.js 24 SSR only (not FastAPI/MCP), requires Next.js 15.5.15+ (16.2+ recommended), caps SSR at 60 s / 6 MB request / 2,048 MB memory, env vars at 4 KB; Basic has 5 vCPU-h + 400 GB-h compute shared with builds, 1M CDN requests / 100 GB transfer; compute exhaustion pauses server-side compute/builds and delivery exhaustion stops the site until reset; rewrites are applied at the edge and must preserve cookies for first-party session auth. | M2 spike verifies `/api/*` rewrite through Amplify Hosting preserves `Cookie`/`Set-Cookie`; keep Next.js a thin UI and all business logic in FastAPI; set `BACKEND_URL` server-side per environment; keep FastAPI + `/mcp` on Railway/Render direct URL; monitor Amplify usage; fall back to Vercel frontend if Amplify Hosting is unsuitable; re-verify limits/pricing on deploy day. |
 
 ---
 
@@ -743,5 +837,7 @@ The frontend may read `GET /api/cart` and `GET /api/orders` / `GET /api/orders/{
 7. Cart single-restaurant; `replace_cart=true` only with explicit user consent; profile policy changes revalidate cart without silently deleting items — confirm.
 8. City is a search default, not a hard ordering block; unsupported city → graceful empty results (`city_supported: false`) — confirm.
 9. Lifecycle simulation milestones (default 30/90/180/300 s) — confirm defaults.
-10. Deployment (pricing verified 2026-12-23): **Railway Hobby $5/mo** preferred (always-on, subject to verification), Render fallback (paid compute for reliability), Vercel Hobby $0, Supabase Free with pause caveat / Pro option — confirm or override.
-11. Browser auth: signup/login set `HttpOnly; Secure; SameSite=Lax` cookie via same-origin Vercel rewrites (never exposed to JS); bearer tokens for MCP/scripts/eval — confirm.
+10. Deployment (pricing verified 2026-12-23): **AWS Amplify Hosting** preferred for the Next.js frontend and **AWS Amplify Managed PostgreSQL 17** preferred for the database (Amplify Basic $0/mo, Pro $20/mo if limits require), with FastAPI + `/mcp` remaining a **separate** always-on service on **Railway Hobby $5/mo** (preferred, unchanged) or Render fallback; **Supabase PostgreSQL** remains the database fallback if Amplify DB/connector/migrations/limits are unsuitable — confirm or override.
+11. Browser auth: signup/login set `HttpOnly; Secure; SameSite=Lax` cookie via same-origin AWS Amplify Hosting Next.js rewrites (never exposed to JS); bearer tokens for MCP/scripts/eval — confirm.
+
+> **AWS integration gates:** unresolved AWS integration decisions (Python IAM-token connector, Alembic vs. Amplify migrations, Basic vs. Pro/Region, backend host, Amplify cookie passthrough) are detailed in §10.8 and must be cleared by approval or the Day-1/M2 spikes before relying on them.
