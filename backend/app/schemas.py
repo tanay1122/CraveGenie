@@ -421,6 +421,56 @@ class CatalogMetaOutput(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Preference memory / reorder helpers
+# ---------------------------------------------------------------------------
+class PreferenceDishView(BaseModel):
+    dish_id: str
+    name: str
+    quantity: int
+    times_ordered: int
+    restaurant_id: str
+    restaurant_name: str
+    unit_price: int
+
+
+class PreferenceRestaurantView(BaseModel):
+    id: str
+    name: str
+    city: City
+    cuisine: str
+    is_open: bool
+    order_count: int
+    last_ordered_at: datetime
+
+
+class PreferencesView(BaseModel):
+    total_orders: int
+    last_order_id: str | None
+    last_order_at: datetime | None
+    favorite_restaurant: PreferenceRestaurantView | None
+    favorite_dish: PreferenceDishView | None
+    usual_items: list[PreferenceDishView]
+
+
+class ReorderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    restaurant_id: str | None = Field(None, pattern=r"^R\d{3}$")
+    replace_cart: bool = False
+
+
+# ---------------------------------------------------------------------------
+# Chat streaming trace (SSE `tool` event payload)
+# ---------------------------------------------------------------------------
+class ToolTraceEvent(BaseModel):
+    tool: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    ok: bool
+    summary: str | None = None
+    error: dict[str, Any] | None = None
+    duration_ms: int = 0
+
+
+# ---------------------------------------------------------------------------
 # REST helpers / chat
 # ---------------------------------------------------------------------------
 class ChatRequest(BaseModel):

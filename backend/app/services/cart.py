@@ -358,6 +358,106 @@ async def remove_cart_item(
     return await set_cart_item_quantity(session, user, profile_allergens, dish_id, 0, now)
 
 
+async def replace_cart_item(
+    session: AsyncSession,
+    user: User,
+    profile_allergens: list[str],
+    old_dish_id: str,
+    new_dish_id: str,
+    quantity: int | None = None,
+    now: datetime | None = None,
+) -> CartView:
+    """Swap one cart line for another policy-safe dish from the same restaurant.
+
+    Used by conversational edits ("make it milder", "swap X for Y"). All checks
+    (policy, budget, line/cart limits) run before mutation; version bumps once.
+    """
+    now = now or utcnow()
+    cart = await get_active_cart(session, user.id, lock=True)
+    if cart is None:
+        raise AppError("CART_EMPTY", "Your cart is empty.")
+    items = await get_cart_items(session, cart.id)
+    old_line = next((i for i in items if i.dish_id == old_dish_id), None)
+    if old_line is None:
+        raise AppError("DISH_NOT_FOUND", f"Dish {old_dish_id} is not in your cart.")
+    if old_dish_id == new_dish_id:
+        raise AppError("VALIDATION_ERROR", "The replacement dish must be different from the current dish.")
+    new_dish = await session.get(Dish, new_dish_id)
+    if new_dish is None:
+        raise AppError("DISH_NOT_FOUND", f"Dish {new_dish_id} was not found.")
+    if new_dish.restaurant_id != cart.restaurant_id:
+        raise AppError(
+            "CART_RESTAURANT_CONFLICT",
+            "Replacement dishes must come from the same restaurant as your cart.",
+            {"current_restaurant_id": cart.restaurant_id, "requested_restaurant_id": new_dish.restaurant_id},
+        )
+    restaurant = await session.get(Restaurant, new_dish.restaurant_id)
+    if restaurant is None or not restaurant.is_open:
+        raise AppError(
+            "RESTAURANT_CLOSED",
+            f"{restaurant.name if restaurant else 'This restaurant'} is currently closed and cannot accept orders.",
+            {"restaurant_id": new_dish.restaurant_id},
+        )
+    declared = (await load_declared_allergens(session, [new_dish.id])).get(new_dish.id, [])
+    validate_dish_policy(dish=new_dish, declared=declared, user=user, profile_allergens=profile_allergens)
+
+    target_qty = old_line.quantity if quantity is None else quantity
+    if target_qty < 1 or target_qty > MAX_LINE_QUANTITY:
+        raise AppError(
+            "QUANTITY_LIMIT_EXCEEDED",
+            f"Quantity must be between 1 and {MAX_LINE_QUANTITY}.",
+            {"limit": MAX_LINE_QUANTITY},
+        )
+    existing_new = next((i for i in items if i.dish_id == new_dish_id and i.id != old_line.id), None)
+    new_line_qty = target_qty + (existing_new.quantity if existing_new is not None else 0)
+    if new_line_qty > MAX_LINE_QUANTITY:
+        raise AppError(
+            "QUANTITY_LIMIT_EXCEEDED",
+            f"You can order at most {MAX_LINE_QUANTITY} of one dish per line.",
+            {"dish_id": new_dish.id, "limit": MAX_LINE_QUANTITY},
+        )
+    resulting: list[tuple[str, int, int]] = []
+    for item in items:
+        if item.id == old_line.id:
+            continue
+        if existing_new is not None and item.id == existing_new.id:
+            resulting.append((new_dish.id, new_line_qty, new_dish.price))
+        else:
+            resulting.append((item.dish_id, item.quantity, item.unit_price))
+    if existing_new is None:
+        resulting.append((new_dish.id, target_qty, new_dish.price))
+    if sum(q for _, q, _ in resulting) > MAX_CART_ITEMS:
+        raise AppError(
+            "QUANTITY_LIMIT_EXCEEDED",
+            f"A cart can hold at most {MAX_CART_ITEMS} items.",
+            {"limit": MAX_CART_ITEMS},
+        )
+    new_subtotal = sum(q * price for _, q, price in resulting)
+    if user.budget is not None and new_subtotal > user.budget:
+        raise AppError(
+            "BUDGET_EXCEEDED",
+            f"Swapping to {new_dish.name} would total ₹{new_subtotal}, above your budget of ₹{user.budget}.",
+            {
+                "budget": user.budget,
+                "current_subtotal": sum(i.quantity * i.unit_price for i in items),
+                "new_subtotal": new_subtotal,
+            },
+        )
+
+    if existing_new is None:
+        old_line.dish_id = new_dish.id
+        old_line.quantity = target_qty
+        old_line.unit_price = new_dish.price
+    else:
+        await session.delete(old_line)
+        existing_new.quantity = new_line_qty
+        existing_new.unit_price = new_dish.price
+    cart.version += 1
+    cart.updated_at = now
+    await session.commit()
+    return await build_cart_view(session, user, profile_allergens)
+
+
 async def clear_cart(
     session: AsyncSession, user: User, profile_allergens: list[str], now: datetime | None = None
 ) -> CartView:

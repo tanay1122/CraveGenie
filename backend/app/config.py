@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     order_dispatch_seconds: int = 180
     order_deliver_seconds: int = 300
 
+    # --- Streaming / live updates ---
+    chat_stream_chunk_delay_ms: int = 14  # 0 disables inter-chunk delay (tests)
+    order_stream_poll_seconds: float = 2.0
+    order_stream_max_seconds: float = 360.0
+
     # --- Frontend / CORS ---
     cors_origins: str = ""  # comma-separated; same-origin rewrites need no CORS
     max_body_bytes: int = 262_144

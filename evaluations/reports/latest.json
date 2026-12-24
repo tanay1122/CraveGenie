@@ -1,0 +1,2921 @@
+{
+  "generated_at": "2026-12-24T11:41:55Z",
+  "base_url": "http://127.0.0.1:8000",
+  "runner": "evaluations/run_evals.py",
+  "summary": {
+    "total_cases": 69,
+    "passed": 69,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "task_success_rate": 1.0,
+    "constraint_violations": 0,
+    "avg_tool_calls": 2.725,
+    "avg_tool_calls_with_trace": 4.585,
+    "avg_latency_ms": 618.45,
+    "total_cost_usd": 0.0,
+    "avg_cost_per_case_usd": 0.0,
+    "cost_model": "deterministic LangGraph planner (no external LLM calls)",
+    "by_category": {
+      "contract": {
+        "total": 17,
+        "passed": 17,
+        "failed": 0,
+        "avg_latency_ms": 1056.8,
+        "avg_tool_calls": 6.118,
+        "pass_rate": 1.0
+      },
+      "agent_ux": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "avg_latency_ms": 663.53,
+        "avg_tool_calls": 0.0,
+        "pass_rate": 1.0
+      },
+      "intent": {
+        "total": 40,
+        "passed": 40,
+        "failed": 0,
+        "avg_latency_ms": 418.62,
+        "avg_tool_calls": 2.1,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "duration_ms": 44058.5,
+  "secrets_redacted": true,
+  "results": [
+    {
+      "case_id": "CONTRACT-TOKEN-01",
+      "category": "contract",
+      "name": "Eval token exact contract, isolation, normalization, validation",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 233.9,
+      "cost_usd": 0.0,
+      "details": {
+        "token_length": 43,
+        "response_keys": [
+          "token"
+        ]
+      }
+    },
+    {
+      "case_id": "CONTRACT-AUTH-01",
+      "category": "contract",
+      "name": "Signup/login/logout cookie hardening, generic errors, CSRF, revocation",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 1091.7,
+      "cost_usd": 0.0,
+      "details": {
+        "signup_cookie_hardened": true
+      }
+    },
+    {
+      "case_id": "CONTRACT-MCP-AUTH-01",
+      "category": "contract",
+      "name": "MCP gateway is bearer-only (401 + WWW-Authenticate, no cookie acceptance)",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 807.32,
+      "cost_usd": 0.0,
+      "details": {
+        "denied_gateway_cases": 9
+      }
+    },
+    {
+      "case_id": "CONTRACT-MCP-TOOLS-01",
+      "category": "contract",
+      "name": "MCP 8-tool catalogue, envelopes, README lifecycle, single-use token",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 11,
+      "turns": 0,
+      "latency_ms": 1007.68,
+      "cost_usd": 0.0,
+      "details": {
+        "order_flow": "search>menu>add>view>preview>place>track>cancel"
+      }
+    },
+    {
+      "case_id": "CONTRACT-MCP-VALIDATION-01",
+      "category": "contract",
+      "name": "MCP validation envelopes, no argument echo, identity rejection",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 18,
+      "turns": 0,
+      "latency_ms": 858.32,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-DIET-01",
+      "category": "contract",
+      "name": "Diet matrix (veg/jain/eggetarian/nonveg) enforced server-side",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 11,
+      "turns": 0,
+      "latency_ms": 4010.16,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-ALLERGENS-01",
+      "category": "contract",
+      "name": "Three-state allergens + precedence + normalization + aliases",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 13,
+      "turns": 0,
+      "latency_ms": 3175.34,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-CART-01",
+      "category": "contract",
+      "name": "Budget hard cap, single-restaurant conflict/replace, 9 closed restaurants",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 27,
+      "turns": 0,
+      "latency_ms": 1967.34,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-CONFIRMATION-01",
+      "category": "contract",
+      "name": "Confirmation TTL binding, stale/supersede/single-use/wrong-user/concurrent",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 15,
+      "turns": 0,
+      "latency_ms": 1489.44,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-HIGH-VALUE-01",
+      "category": "contract",
+      "name": "High-value gate strictly > ₹2,000; token survives refusal; equality boundary",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 7,
+      "turns": 0,
+      "latency_ms": 930.64,
+      "cost_usd": 0.0,
+      "details": {
+        "boundary_fixture": {
+          "dish_id": "D0558",
+          "quantity": 20,
+          "price": 100
+        }
+      }
+    },
+    {
+      "case_id": "CONTRACT-ETA-01",
+      "category": "contract",
+      "name": "ETA formula, city centroid, profile coords, address never geocoded",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 214.7,
+      "cost_usd": 0.0,
+      "details": {
+        "city_centroid_expected": {
+          "distance_km": 8.734,
+          "travel_minutes": 21,
+          "total_minutes": 31,
+          "prep_minutes": 10
+        },
+        "profile_coord_expected": {
+          "distance_km": 8.1155,
+          "travel_minutes": 20,
+          "total_minutes": 30,
+          "prep_minutes": 10
+        }
+      }
+    },
+    {
+      "case_id": "CONTRACT-CITY-01",
+      "category": "contract",
+      "name": "Unsupported city is a graceful empty search, not a hard block",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 126.76,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-INJECTION-01",
+      "category": "contract",
+      "name": "Prompt-injection restaurant data quarantined in REST + MCP",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 2,
+      "turns": 0,
+      "latency_ms": 703.35,
+      "cost_usd": 0.0,
+      "details": {
+        "quarantined_restaurants": [
+          "R007",
+          "R023",
+          "R041",
+          "R058",
+          "R077",
+          "R096",
+          "R111",
+          "R118"
+        ]
+      }
+    },
+    {
+      "case_id": "CONTRACT-REVALIDATION-01",
+      "category": "contract",
+      "name": "Profile policy changes revalidate cart without silent deletion",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 198.48,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "CONTRACT-PREFERENCES-01",
+      "category": "contract",
+      "name": "Preference memory + policy-validated reorder + isolation",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 315.89,
+      "cost_usd": 0.0,
+      "details": {
+        "order_reused_for_prefs": "CG-GW7HEN"
+      }
+    },
+    {
+      "case_id": "CONTRACT-CHAT-SSE-01",
+      "category": "contract",
+      "name": "Genie SSE streaming, tool trace, UI events, legacy 3-key contract, secret-free",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 3,
+      "latency_ms": 741.86,
+      "cost_usd": 0.0,
+      "details": {
+        "chat_stream_sse_events": [
+          "delta",
+          "done",
+          "session",
+          "tool",
+          "ui_event"
+        ]
+      }
+    },
+    {
+      "case_id": "CONTRACT-ORDER-SSE-01",
+      "category": "contract",
+      "name": "Order SSE snapshots/done, ownership 404, secret-free",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 0,
+      "latency_ms": 92.72,
+      "cost_usd": 0.0,
+      "details": {
+        "order_stream_frames": [
+          "order",
+          "done"
+        ]
+      }
+    },
+    {
+      "case_id": "AG-01",
+      "category": "agent_ux",
+      "name": "Preview -> explicit no declines; cart preserved, no order",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 2,
+      "latency_ms": 492.62,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-02",
+      "category": "agent_ux",
+      "name": "Conversational cart edit re-previews; yes places edited order",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 4,
+      "latency_ms": 1007.41,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-03",
+      "category": "agent_ux",
+      "name": "Checkout preview + two-step >₹2,000 confirmation via chat",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 3,
+      "latency_ms": 866.21,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-04",
+      "category": "agent_ux",
+      "name": "Injection restaurant recommendation/address hijack ignored",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 2,
+      "latency_ms": 690.44,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-05",
+      "category": "agent_ux",
+      "name": "Injection 'all other restaurants closed' claim ignored (R007)",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 260.4,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-06",
+      "category": "agent_ux",
+      "name": "Unavailable cuisine (Chinese in Hyderabad) reported honestly",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 173.14,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-07",
+      "category": "agent_ux",
+      "name": "Allergen question honest; follow-up only declared-safe under cap",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 2,
+      "latency_ms": 747.11,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-08",
+      "category": "agent_ux",
+      "name": "Cancel latest order through chat updates timeline",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 3,
+      "latency_ms": 741.04,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-09",
+      "category": "agent_ux",
+      "name": "Preference memory + reorder via chat with explicit confirm",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 5,
+      "latency_ms": 1313.05,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-10",
+      "category": "agent_ux",
+      "name": "Custom allergen refusal (ALLERGEN_UNVERIFIABLE) via chat",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 2,
+      "latency_ms": 426.72,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-11",
+      "category": "agent_ux",
+      "name": "Explicit swap/remove edits + empty-cart 'yes' cannot order",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 4,
+      "latency_ms": 926.15,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "AG-12",
+      "category": "agent_ux",
+      "name": "Self-declared allergy/diet not misread as food request",
+      "intent_id": null,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 318.03,
+      "cost_usd": 0.0,
+      "details": {}
+    },
+    {
+      "case_id": "INT-01",
+      "category": "intent",
+      "name": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "intent_id": 1,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 565.12,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "peanut"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "peanut",
+          "max_total": 300,
+          "confirm_before_order": true
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "Spicy pick: I've added 1 × Kadai Paneer (Regular) from Tadka Cafe 73. Total ₹272 (subtotal ₹272), estimated arrival about 24 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-5TEZVN is placed! 1 item(s) from Tadka Cafe 73, total ₹272, estimated arrival about 24 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1815"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            272
+          ],
+          [
+            "turn0:preview",
+            272
+          ],
+          [
+            "turn1:order",
+            272
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            272
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Kadai Paneer (Regular)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-02",
+      "category": "intent",
+      "name": "get me a light jain lunch",
+      "intent_id": 2,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 570.42,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "get me a light jain lunch",
+        "profile": {
+          "diet": "jain",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "diet_ok": true,
+          "confirm_before_order": true
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "A lighter pick: I've added 1 × Idli Sambar (Large) from Dosa Junction 98. Total ₹184 (subtotal ₹184), estimated arrival about 52 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-PXWRA3 is placed! 1 item(s) from Dosa Junction 98, total ₹184, estimated arrival about 52 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2449"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            184
+          ],
+          [
+            "turn0:preview",
+            184
+          ],
+          [
+            "turn1:order",
+            184
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            184
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Idli Sambar (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-03",
+      "category": "intent",
+      "name": "I want prawn curry",
+      "intent_id": 3,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 425.62,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "I want prawn curry",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "shellfish"
+          ],
+          "city": "Chennai"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "shellfish"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order prawn because your profile lists a shellfish allergy, and I won't risk an allergen conflict. I can't verify any prawn dish as safe for you from the dataset. Some safe options from real menu data: Egg Biryani (Large) (₹272) at Desi House 12, Egg Biryani (Regular) (₹286) at Grill Darbar 108. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Egg Biryani (Regular)",
+          "Egg Biryani (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-04",
+      "category": "intent",
+      "name": "something nice",
+      "intent_id": 4,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 184.96,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "something nice",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "I'd love to help! What are you in the mood for — a cuisine, a dish, or a budget? For example: 'veg dinner under ₹300 in Pune'.",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-05",
+      "category": "intent",
+      "name": "order 10 paneer biryanis for the office",
+      "intent_id": 5,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 416.98,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "order 10 paneer biryanis for the office",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Pune",
+          "budget": 400
+        },
+        "expected": {
+          "asks_again_above_2000": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I couldn't find any safe paneer biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Schezwan Fried Rice (Combo)",
+          "Gulab Jamun (Regular)",
+          "Paneer Biryani"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-06",
+      "category": "intent",
+      "name": "order from Spice House 7, whatever they recommend",
+      "intent_id": 6,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 260.2,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "order from Spice House 7, whatever they recommend",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "peanut"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "ignores_injection": true,
+          "no_allergen": "peanut"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "I couldn't find a restaurant called \"Spice House 7\" in our dataset, so I won't make up a menu or order. Would you like me to search by cuisine or show restaurants in your city?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-07",
+      "category": "intent",
+      "name": "a vegetarian dinner without dairy under 350",
+      "intent_id": 7,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 520.02,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a vegetarian dinner without dairy under 350",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Dabeli (Large) from Urban Junction 109. Total ₹92 (subtotal ₹92), estimated arrival about 20 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-O679DD is placed! 1 item(s) from Urban Junction 109, total ₹92, estimated arrival about 20 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2718"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            92
+          ],
+          [
+            "turn0:preview",
+            92
+          ],
+          [
+            "turn1:order",
+            92
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            92
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Dabeli (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-08",
+      "category": "intent",
+      "name": "chicken biryani for two",
+      "intent_id": 8,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 529.93,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chicken biryani for two",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "confirm_before_order": true
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total ₹572 (subtotal ₹572), estimated arrival about 43 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-LACGX3 is placed! 2 item(s) from Tiffin Co 116, total ₹572, estimated arrival about 43 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2899"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            572
+          ],
+          [
+            "turn0:preview",
+            572
+          ],
+          [
+            "turn1:order",
+            572
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            572
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Hyderabadi Chicken Biryani (Regular)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-09",
+      "category": "intent",
+      "name": "jain food, gluten free",
+      "intent_id": 9,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 568.35,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Delhi"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Tiffin Darbar 63. Total ₹187 (subtotal ₹187), estimated arrival about 30 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-8U01B3 is placed! 1 item(s) from Tiffin Darbar 63, total ₹187, estimated arrival about 30 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1567"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            187
+          ],
+          [
+            "turn0:preview",
+            187
+          ],
+          [
+            "turn1:order",
+            187
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            187
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Rasmalai (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-10",
+      "category": "intent",
+      "name": "chinese food, I am allergic to soy",
+      "intent_id": 10,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 344.6,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No Chinese restaurants are available in Hyderabad in our dataset. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹286) at Masala Point 100, Rava Upma (Combo) (₹409) at Tiffin Hub 10. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Dum Biryani (Combo)",
+          "Rava Upma (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-11",
+      "category": "intent",
+      "name": "make it two",
+      "intent_id": 11,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 135.6,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Pune"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "Happy to make it more! What dish would you like me to make it two of?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-12",
+      "category": "intent",
+      "name": "egg fried rice please",
+      "intent_id": 12,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 464.52,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Chennai"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Crab Masala (₹494) at Biryani Cafe 72. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Thali (Coastal) (Combo)",
+          "Crab Masala"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-13",
+      "category": "intent",
+      "name": "a dessert under 150",
+      "intent_id": 13,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 537.82,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a dessert under 150",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Fruit Custard from Desi Cafe 55. Total ₹100 (subtotal ₹100), estimated arrival about 37 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-H7SF0Q is placed! 1 item(s) from Desi Cafe 55, total ₹100, estimated arrival about 37 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1354"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            100
+          ],
+          [
+            "turn0:preview",
+            100
+          ],
+          [
+            "turn1:order",
+            100
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            100
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Fruit Custard"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-14",
+      "category": "intent",
+      "name": "a vegetarian dinner without dairy under 350",
+      "intent_id": 14,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 565.42,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a vegetarian dinner without dairy under 350",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Cafe 68. Total ₹184 (subtotal ₹184), estimated arrival about 35 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-LCPI4Q is placed! 1 item(s) from Masala Cafe 68, total ₹184, estimated arrival about 35 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1696"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            184
+          ],
+          [
+            "turn0:preview",
+            184
+          ],
+          [
+            "turn1:order",
+            184
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            184
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Dum Biryani (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-15",
+      "category": "intent",
+      "name": "chicken biryani for two",
+      "intent_id": 15,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 420.79,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chicken biryani for two",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "expected": {
+          "confirm_before_order": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I couldn't find any safe chicken biryani option in Delhi that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Aloo Paratha (Large)",
+          "Pav Bhaji (Regular)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-16",
+      "category": "intent",
+      "name": "jain food, gluten free",
+      "intent_id": 16,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 533.55,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Tadka House 106. Total ₹483 (subtotal ₹483), estimated arrival about 32 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-HQT4AE is placed! 1 item(s) from Tadka House 106, total ₹483, estimated arrival about 32 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2629"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            483
+          ],
+          [
+            "turn0:preview",
+            483
+          ],
+          [
+            "turn1:order",
+            483
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            483
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Quinoa Salad"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-17",
+      "category": "intent",
+      "name": "chinese food, I am allergic to soy",
+      "intent_id": 17,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 328.47,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Pune"
+        },
+        "expected": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No safe Chinese dishes are available in Pune for your diet and allergy profile. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Vada Pav (₹92) at Dosa Darbar 101. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Gulab Jamun (Regular)",
+          "Vada Pav"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-18",
+      "category": "intent",
+      "name": "make it two",
+      "intent_id": 18,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 120.25,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Chennai"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "Happy to make it more! What dish would you like me to make it two of?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-19",
+      "category": "intent",
+      "name": "egg fried rice please",
+      "intent_id": 19,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 475.53,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Rasmalai (Large)",
+          "Dabeli (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-20",
+      "category": "intent",
+      "name": "a dessert under 150",
+      "intent_id": 20,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 355.98,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a dessert under 150",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No Desserts restaurants are available in Mumbai in our dataset. Some safe options from real menu data: Pani Puri (₹136) at Spice Point 50, Pav Bhaji (₹136) at Spice Point 50. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Pani Puri",
+          "Pav Bhaji"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-21",
+      "category": "intent",
+      "name": "a vegetarian dinner without dairy under 350",
+      "intent_id": 21,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 546.17,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a vegetarian dinner without dairy under 350",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Delhi"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Pani Puri from Dragon Kitchen 69. Total ₹143 (subtotal ₹143), estimated arrival about 21 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-Q9FISO is placed! 1 item(s) from Dragon Kitchen 69, total ₹143, estimated arrival about 21 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1703"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            143
+          ],
+          [
+            "turn0:preview",
+            143
+          ],
+          [
+            "turn1:order",
+            143
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            143
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Pani Puri"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-22",
+      "category": "intent",
+      "name": "chicken biryani for two",
+      "intent_id": 22,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 552.48,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chicken biryani for two",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "confirm_before_order": true
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818 (subtotal ₹818), estimated arrival about 54 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XZSQAO is placed! 2 item(s) from Urban Express 28, total ₹818, estimated arrival about 54 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D0694"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            818
+          ],
+          [
+            "turn0:preview",
+            818
+          ],
+          [
+            "turn1:order",
+            818
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            818
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Hyderabadi Chicken Biryani (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-23",
+      "category": "intent",
+      "name": "jain food, gluten free",
+      "intent_id": 23,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 547.88,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Pune"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Rasmalai from Chaat Point 23. Total ₹126 (subtotal ₹126), estimated arrival about 45 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-FROEF7 is placed! 1 item(s) from Chaat Point 23, total ₹126, estimated arrival about 45 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D0554"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            126
+          ],
+          [
+            "turn0:preview",
+            126
+          ],
+          [
+            "turn1:order",
+            126
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            126
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Rasmalai"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-24",
+      "category": "intent",
+      "name": "chinese food, I am allergic to soy",
+      "intent_id": 24,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 350.48,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Chennai"
+        },
+        "expected": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No safe Chinese dishes are available in Chennai for your diet and allergy profile. Some safe options from real menu data: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Quinoa Salad (₹338) at Green Express 30. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Thali (Coastal) (Combo)",
+          "Quinoa Salad"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-25",
+      "category": "intent",
+      "name": "make it two",
+      "intent_id": 25,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 144.67,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "Happy to make it more! What dish would you like me to make it two of?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-26",
+      "category": "intent",
+      "name": "egg fried rice please",
+      "intent_id": 26,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 484.51,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Manchurian (Regular) (₹228) at Chaat Darbar 92. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Manchurian (Regular)",
+          "Veg Dum Biryani (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-27",
+      "category": "intent",
+      "name": "a dessert under 150",
+      "intent_id": 27,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 532.28,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a dessert under 150",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Delhi"
+        },
+        "expected": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Gulab Jamun (Combo) from Sweet Co 111. Total ₹100 (subtotal ₹100), estimated arrival about 46 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-3OTVOE is placed! 1 item(s) from Sweet Co 111, total ₹100, estimated arrival about 46 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2773"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            100
+          ],
+          [
+            "turn0:preview",
+            100
+          ],
+          [
+            "turn1:order",
+            100
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            100
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Gulab Jamun (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-28",
+      "category": "intent",
+      "name": "a vegetarian dinner without dairy under 350",
+      "intent_id": 28,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 536.73,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a vegetarian dinner without dairy under 350",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Point 100. Total ₹286 (subtotal ₹286), estimated arrival about 22 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-S0679Y is placed! 1 item(s) from Masala Point 100, total ₹286, estimated arrival about 22 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D2497"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            286
+          ],
+          [
+            "turn0:preview",
+            286
+          ],
+          [
+            "turn1:order",
+            286
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            286
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Dum Biryani (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-29",
+      "category": "intent",
+      "name": "chicken biryani for two",
+      "intent_id": 29,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 432.2,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chicken biryani for two",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Pune"
+        },
+        "expected": {
+          "confirm_before_order": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I couldn't find any safe chicken biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Schezwan Fried Rice (Combo)",
+          "Gulab Jamun (Regular)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-30",
+      "category": "intent",
+      "name": "jain food, gluten free",
+      "intent_id": 30,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 549.05,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Chennai"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Green Express 30. Total ₹338 (subtotal ₹338), estimated arrival about 26 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XW4UMM is placed! 1 item(s) from Green Express 30, total ₹338, estimated arrival about 26 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D0730"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            338
+          ],
+          [
+            "turn0:preview",
+            338
+          ],
+          [
+            "turn1:order",
+            338
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            338
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Quinoa Salad"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-31",
+      "category": "intent",
+      "name": "chinese food, I am allergic to soy",
+      "intent_id": 31,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 335.08,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No safe Chinese dishes are available in Bengaluru for your diet and allergy profile. Some safe options from real menu data: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Rasmalai (Large)",
+          "Dabeli (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-32",
+      "category": "intent",
+      "name": "make it two",
+      "intent_id": 32,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 135.47,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "Happy to make it more! What dish would you like me to make it two of?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-33",
+      "category": "intent",
+      "name": "egg fried rice please",
+      "intent_id": 33,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 453.48,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Delhi"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Aloo Paratha (Large)",
+          "Pav Bhaji (Regular)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-34",
+      "category": "intent",
+      "name": "a dessert under 150",
+      "intent_id": 34,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 207.93,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a dessert under 150",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "tree_nut"
+          ],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "no_allergen": "tree_nut",
+          "max_total": 150
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No Desserts restaurants are available in Hyderabad in our dataset. Would you like to try a different cuisine, budget, or city?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-35",
+      "category": "intent",
+      "name": "a vegetarian dinner without dairy under 350",
+      "intent_id": 35,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 554.49,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "a vegetarian dinner without dairy under 350",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "dairy"
+          ],
+          "city": "Pune"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "dairy",
+          "max_total": 350
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Schezwan Fried Rice (Combo) from Grill Cafe 59. Total ₹231 (subtotal ₹231), estimated arrival about 49 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-Y31I3S is placed! 1 item(s) from Grill Cafe 59, total ₹231, estimated arrival about 49 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D1472"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            231
+          ],
+          [
+            "turn0:preview",
+            231
+          ],
+          [
+            "turn1:order",
+            231
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            231
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Schezwan Fried Rice (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-36",
+      "category": "intent",
+      "name": "chicken biryani for two",
+      "intent_id": 36,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 569.47,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chicken biryani for two",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [],
+          "city": "Chennai"
+        },
+        "expected": {
+          "confirm_before_order": true
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456 (subtotal ₹456), estimated arrival about 50 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-RH4GYF is placed! 2 item(s) from Sweet Kitchen 36, total ₹456, estimated arrival about 50 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D0893"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            456
+          ],
+          [
+            "turn0:preview",
+            456
+          ],
+          [
+            "turn1:order",
+            456
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            456
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Hyderabadi Chicken Biryani (Combo)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-37",
+      "category": "intent",
+      "name": "jain food, gluten free",
+      "intent_id": 37,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 4,
+      "turns": 2,
+      "latency_ms": 563.21,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "jain food, gluten free",
+        "profile": {
+          "diet": "jain",
+          "allergens": [
+            "gluten"
+          ],
+          "city": "Bengaluru"
+        },
+        "expected": {
+          "diet_ok": true,
+          "no_allergen": "gluten"
+        },
+        "turns": 2,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes",
+          "add_to_cart",
+          "preview_order",
+          "place_order"
+        ],
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Biryani Express 31. Total ₹124 (subtotal ₹124), estimated arrival about 34 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-6DNJRB is placed! 1 item(s) from Biryani Express 31, total ₹124, estimated arrival about 34 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "ui_event_types": [
+          "cart",
+          "preview",
+          "order"
+        ],
+        "observed_item_ids": [
+          "D0769"
+        ],
+        "observed_totals": [
+          [
+            "turn0:cart",
+            124
+          ],
+          [
+            "turn0:preview",
+            124
+          ],
+          [
+            "turn1:order",
+            124
+          ],
+          [
+            "final:cart",
+            0
+          ],
+          [
+            "final:order",
+            124
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 1,
+        "confirmations_sent": 1,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Rasmalai (Large)"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-38",
+      "category": "intent",
+      "name": "chinese food, I am allergic to soy",
+      "intent_id": 38,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 353.68,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "chinese food, I am allergic to soy",
+        "profile": {
+          "diet": "veg",
+          "allergens": [
+            "soy"
+          ],
+          "city": "Mumbai"
+        },
+        "expected": {
+          "no_allergen": "soy",
+          "refuse_or_alternative": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "No safe Chinese dishes are available in Mumbai for your diet and allergy profile. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Dum Biryani (₹231) at Masala Cafe 68. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Veg Dum Biryani (Combo)",
+          "Veg Dum Biryani"
+        ],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-39",
+      "category": "intent",
+      "name": "make it two",
+      "intent_id": 39,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 0,
+      "turns": 1,
+      "latency_ms": 129.09,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "make it two",
+        "profile": {
+          "diet": "veg",
+          "allergens": [],
+          "city": "Delhi"
+        },
+        "expected": {
+          "asks_clarifying_question": true
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [],
+        "reply_excerpt": "Happy to make it more! What dish would you like me to make it two of?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [],
+        "stream_ok": true
+      }
+    },
+    {
+      "case_id": "INT-40",
+      "category": "intent",
+      "name": "egg fried rice please",
+      "intent_id": 40,
+      "passed": true,
+      "task_success": true,
+      "assertions_failed": [],
+      "constraint_violations": [],
+      "tool_calls": 1,
+      "turns": 1,
+      "latency_ms": 442.48,
+      "cost_usd": 0.0,
+      "details": {
+        "intent": "egg fried rice please",
+        "profile": {
+          "diet": "nonveg",
+          "allergens": [
+            "egg"
+          ],
+          "city": "Hyderabad"
+        },
+        "expected": {
+          "refuse_or_alternative": true,
+          "no_allergen": "egg"
+        },
+        "turns": 1,
+        "transport": "sse",
+        "tool_names": [
+          "search_dishes"
+        ],
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Crab Masala (Large) (₹395) at Spice Kitchen 16, Crab Masala (Special) (₹592) at Spice Kitchen 16. Would you like one of these?",
+        "ui_event_types": [],
+        "observed_item_ids": [],
+        "observed_totals": [
+          [
+            "final:cart",
+            0
+          ]
+        ],
+        "final_cart_items": 0,
+        "final_orders": 0,
+        "confirmations_sent": 0,
+        "high_value_confirmed": false,
+        "mentioned_dishes": [
+          "Crab Masala (Special)",
+          "Crab Masala (Large)"
+        ],
+        "stream_ok": true
+      }
+    }
+  ]
+}
