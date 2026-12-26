@@ -29,6 +29,7 @@ router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 _ORDER_ID_RE = re.compile(r"^CG-[A-Z0-9]{6,12}$")
 TERMINAL_STATUSES = {"DELIVERED", "CANCELLED"}
+ORDER_STREAM_KEEPALIVE_SECONDS = 15.0
 
 
 def _validated_order_id(order_id: str) -> str:
@@ -121,6 +122,7 @@ async def stream_order(
             yield _sse("done", {"order_id": order_number, "status": initial.status})
             return
         started = time.monotonic()
+        last_sent = started
         while True:
             if await request.is_disconnected():
                 return
@@ -146,16 +148,24 @@ async def stream_order(
             sig = _order_signature(tracked)
             if sig != last_sig:
                 last_sig = sig
+                last_sent = time.monotonic()
                 yield _sse("order", tracked.model_dump(mode="json"))
             if tracked.status in TERMINAL_STATUSES:
                 yield _sse("done", {"order_id": order_number, "status": tracked.status})
                 return
+            # Keep idle proxies from timing out while waiting for the next lifecycle milestone.
+            if (
+                time.monotonic() - last_sent >= ORDER_STREAM_KEEPALIVE_SECONDS
+                and time.monotonic() - started < max_seconds - 1
+            ):
+                last_sent = time.monotonic()
+                yield ": keepalive\n\n"
 
     return StreamingResponse(
         event_generator(),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-cache, no-transform",
             "X-Accel-Buffering": "no",
         },
     )

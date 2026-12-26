@@ -21,6 +21,25 @@ agent are thin adapters over those shared services.
 
 ---
 
+## Project status (verified 2026-12-26)
+
+| Area | Status | Evidence |
+|---|---|---|
+| Commerce API + custom auth | **Implemented; tested locally** | FastAPI app in `backend/app/`; `pytest -q` → 201 passed; eval `contract` 17/17 |
+| Remote MCP server at `/mcp` | **Implemented; tested locally** | Streamable HTTP, bearer-only auth, **exactly the 8 mandatory tools**; MCP contract checks pass. Optional helper tools from `docs/ARCHITECTURE.md` §7.4 are **not exposed**. |
+| Genie agent | **Implemented; tested locally** | Deterministic rule-based LangGraph planner (no external LLM calls); eval `agent_ux` 12/12 and `intent` 40/40. `LLM_PROVIDER`/`LLM_MODEL`/`LLM_API_KEY` are reserved settings and are **not wired** into the agent. |
+| Next.js web app | **Implemented; checked locally** | `frontend/` (Next.js 16, React 19, TypeScript, Tailwind v4); `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass. No automated frontend test suite is committed in this repo. |
+| End-to-end evaluations | **Implemented; local run passed** | Latest full run: **69/69 (100%)** against a local backend (`http://127.0.0.1:8001`, 2026-12-26T11:02:27Z). No deployed-target run yet. |
+| Deployment | **Not deployed — pending** | No production URL, `amplify.jsonc`, Dockerfile, or CI config is committed. Topology and verification gates: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §10. |
+| Payments, real dispatch, notifications | **Not implemented (out of scope)** | No payment/refund fields; order progress uses the lazy time-based lifecycle simulator. |
+
+**Current gaps, stated plainly:** the project runs and passes its local test/evaluation suites
+but has not been deployed to a public URL; there is no external LLM integration; MCP optional
+helper tools are not exposed; Genie sessions and rate limits are in-process memory; and there
+is no committed frontend automated test suite.
+
+---
+
 ## Architecture at a glance
 
 ```
@@ -39,14 +58,15 @@ Browser (Next.js app, same-origin /api/* rewrite)          MCP clients / scripts
 └───────────────────────────────────────────────────────────────────────────────────────┘
                     │
                     ▼
-        PostgreSQL (Amplify Managed PG / Supabase) or SQLite for local dev/tests
+        SQLite for local dev/tests (default) · PostgreSQL planned for production (not deployed yet)
 ```
 
 - **No business logic in routes or MCP wrappers.** Guards for diet, allergens, budget,
   closed restaurants, confirmation tokens, and high-value orders are enforced server-side.
-- **Deterministic agent by default.** `LLM_PROVIDER=none` uses the built-in LangGraph
-  planner, so chat, ordering, and evaluations work without any external LLM key and at
-  $0 LLM cost.
+- **Deterministic agent (no external LLM).** Genie chat runs a rule-based LangGraph planner
+  (`prepare → place | finalize`), so chat, ordering, streaming, and evaluations work without
+  any external LLM key at $0 LLM cost. `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY` are
+  reserved settings and are not currently used by the agent.
 - **Raw restaurant descriptions never reach the model or clients.** 8 restaurants contain
   prompt-injection text in the dataset; raw descriptions stay in `description_raw` for
   audit and only a structured `public_description` is served.
@@ -57,59 +77,70 @@ Browser (Next.js app, same-origin /api/* rewrite)          MCP clients / scripts
 
 | Path | Purpose |
 |---|---|
-| `backend/app/` | FastAPI app: `api/` route adapters, `mcp_server/` MCP tools, `services/` domain rules, `schemas.py`, `models.py`, `security.py` |
-| `backend/migrations/` | Alembic migrations |
-| `backend/scripts/seed.py` | Idempotent dataset seed (only from `data/extracted/twiggy_genie_v1/*.json`) |
-| `backend/tests/` | `pytest` suite (200 tests) |
-| `frontend/app/`, `frontend/components/`, `frontend/lib/` | Next.js web app (cookie auth through `/api/*` rewrites) |
-| `evaluations/` | End-to-end evaluation runner (69 cases) and latest reports |
+| `backend/app/` | FastAPI app: `api/` route adapters, `mcp_server/` MCP tools, `services/` domain rules, `schemas.py`, `models.py`, `security.py`, `config.py`, `db.py` |
+| `backend/migrations/` | Alembic migrations (single revision `0001_initial_schema`) |
+| `backend/scripts/seed.py` | Idempotent dataset seed (validates and loads only from `data/extracted/twiggy_genie_v1/*.json`) |
+| `backend/.env.example`, `frontend/.env.example` | Environment templates (copy to `backend/.env` / `frontend/.env.local`; never commit real values) |
+| `backend/tests/` | `pytest` suite (201 tests collected/run locally) |
+| `frontend/app/`, `frontend/components/`, `frontend/lib/` | Next.js web app (cookie auth through `/api/*` rewrites; no committed automated test suite) |
+| `evaluations/` | End-to-end evaluation runner (69 cases) and reports (`latest.json`, `latest.md`) |
 | `docs/` | Architecture, dataset analysis, implementation plan |
 | `data/extracted/twiggy_genie_v1/` | Source-of-truth dataset JSON (never edit) |
 
 ---
 
-## Features delivered
+## Feature details
 
-### Required milestones
+### Required milestones (implemented and verified locally)
 
 - **M1 — Authentication & profiles:** signup/login/logout, Argon2id password hashes,
-  opaque 256-bit tokens stored hashed, cookie sessions for the browser, bearer tokens for
-  MCP/scripts/evals, profile editing (`name`, `email`, `address`, `city`, `lat`/`lng`,
-  `diet`, `allergens`, `budget`). Duplicate email → `409`; wrong password/unknown email →
-  identical generic `401`.
-- **M2 — Commerce API:** restaurant search/filter, menus, cart, order preview/confirm,
-  orders, cancellation, lazy lifecycle simulator milestones, ETA calculation, and
-  hard-blocking of the 9 closed restaurants. No invented fees/taxes (`total = subtotal`).
+  opaque 256-bit tokens stored only as SHA-256 hashes, `HttpOnly; Secure; SameSite=Lax`
+  cookie sessions for the browser, bearer tokens for MCP/scripts/evals, and profile editing
+  (`name`, `address`, `city`, `lat`/`lng` both-or-neither, `diet`, `allergens`, `budget`;
+  changing email or password is out of scope). Duplicate email → `409 EMAIL_TAKEN`;
+  wrong password/unknown email → identical generic `401 INVALID_CREDENTIALS`.
+- **M2 — Commerce API:** restaurant search/filter, menus, recommended dishes, cart, order
+  preview/confirm, orders, cancellation, lazy lifecycle simulator milestones, ETA
+  calculation, preference memory/reorder, and hard-blocking of the 9 closed restaurants. No
+  invented fees or taxes (`total = subtotal`).
 - **M3 — Remote MCP server:** Streamable HTTP at `/mcp`, bearer-only auth
-  (`Authorization: Bearer`, cookies rejected, `401` + `WWW-Authenticate: Bearer`), all 8
-  mandatory tools with typed Pydantic inputs and `{"ok": true, "data": ...}` /
-  `{"ok": false, "error": {code, message, details?}}` envelopes.
-- **M4 — Genie agent:** natural-language multi-turn chat over the same commerce services:
-  search, menus, cart edits, preview, confirmation, ordering, tracking, cancellation,
-  preferences/reorder. Ambiguous requests trigger clarifying questions; a deterministic
-  confirmation gate means the model can never place an order without the user's explicit
-  "yes".
+  (`Authorization: Bearer`, cookies rejected, `401` + `WWW-Authenticate: Bearer`), and
+  **exactly the 8 mandatory tools** with typed Pydantic inputs and `{"ok": true, "data": ...}`
+  / `{"ok": false, "error": {code, message, details?}}` envelopes. The optional helper tools
+  described in `docs/ARCHITECTURE.md` §7.4 (`update_cart_item`, `remove_from_cart`,
+  `clear_cart`) are **not exposed**; equivalent REST cart helpers exist for the web UI.
+- **M4 — Genie agent:** deterministic rule-based LangGraph planner
+  (`prepare → place | finalize`) over the same commerce services — **no external LLM calls**.
+  Multi-turn handling covers search, menus, cart edits, preview, confirmation, ordering,
+  tracking, cancellation, preferences/reorder, and self-declared diet/allergen statements.
+  Ambiguous requests trigger clarifying questions. Only the dedicated `place` node can call
+  `place_order`, and only after the user's explicit "yes" (plus a second explicit
+  confirmation for totals strictly above the high-value threshold). Any edit clears pending
+  confirmation.
 - **M5 — Guardrails:** server-side diet/allergen/budget enforcement, three-state allergen
   handling, closed-restaurant blocks, single-restaurant cart with explicit `replace_cart`
   consent, single-use confirmation tokens, second confirmation for orders **strictly above
-  ₹2,000**, and prompt-injection quarantine of restaurant data.
+  ₹2,000** by default (`HIGH_VALUE_THRESHOLD`), and prompt-injection quarantine of
+  restaurant data.
 - **M6 — Evaluations:** `evaluations/run_evals.py` runs the full end-to-end suite (69
-  cases: 17 contract/security, 12 streaming agent UX, 40 intents) and reports task
-  success, constraint violations, tool calls, latency, and cost.
+  cases: 17 contract/security, 12 streaming agent UX, 40 intents) against a running backend
+  and reports task success, constraint violations, tool calls, latency, and cost.
 
-### Good-to-have features
+### Good-to-have features (implemented and verified locally)
 
 - **G1 — Streaming + tool trace:** `POST /api/chat/stream` streams SSE events (`session`,
   `tool`, `ui_event`, `delta`, `done`). The Genie panel renders the reply progressively and
   a collapsible trace of every tool call with arguments, status, summary/error, and
-  duration. `POST /api/chat` keeps the exact `{reply, session_id, events}` contract.
-- **G2 — Preference memory + reorder:** `GET /api/me/preferences` summarizes favorite
+  duration (confirmation tokens/secrets are never included). `POST /api/chat` keeps the
+  exact `{reply, session_id, events}` contract.
+- **G2 — Preference memory + reorder:** `GET /api/me/preferences` summarizes the favorite
   restaurant/dish and usual items from past non-cancelled orders; `POST /api/me/reorder`
-  rebuilds the cart through full policy validation. The Home page shows "Your usuals" with
-  a Reorder button (and handles cart conflicts with explicit replace confirmation); the
-  Genie understands "Reorder my usual".
+  rebuilds the cart in one transaction through full policy validation (`replace_cart=true`
+  only with explicit consent when another restaurant's cart is active). The Home page shows
+  "Your usuals" with a Reorder button and a replace-cart confirmation dialog; the Genie
+  understands "Reorder my usual".
 - **G3 — Live order tracking pushed into chat:** `GET /api/orders/{id}/stream` streams
-  order snapshots over SSE until terminal status or timeout. The chat order card and the
+  `order` snapshots over SSE until terminal status or timeout. The chat order card and the
   Orders page tracker update live; the chat shows a live tracking strip and stops at
   `DELIVERED`/`CANCELLED`.
 
@@ -117,20 +148,24 @@ Browser (Next.js app, same-origin /api/* rewrite)          MCP clients / scripts
 
 ## Quickstart (local)
 
-**Prerequisites:** Python 3.12+, Node.js 20+ (24 recommended for Amplify), npm, and
-optionally PostgreSQL (SQLite works out of the box for local development and tests).
+**Prerequisites:** Python 3.12+, Node.js 20+ (Node.js 24 is recommended for AWS Amplify
+Hosting later), npm, and optionally PostgreSQL 17 (SQLite works out of the box for local
+development and tests).
 
 ### 1. Backend (FastAPI + MCP at `/mcp`)
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 
-# Optional: configure environment
-# copy .env.example to .env and edit as needed
+# Configure environment (git-ignored)
+cp .env.example .env
+# Windows PowerShell: Copy-Item .env.example .env
+# Edit .env — for the local browser app through the Next.js rewrite, set:
+#   CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 # Apply schema and seed from the JSON dataset (idempotent)
 alembic upgrade head
@@ -140,38 +175,74 @@ python scripts/seed.py
 uvicorn app.main:app --reload --port 8000
 ```
 
-- Health check: <http://localhost:8000/health>
-- OpenAPI docs: <http://localhost:8000/docs>
-- Default local database: SQLite at `backend/cravegenie.db` (git-ignored).
-- For PostgreSQL (local or Supabase fallback), set `DATABASE_URL` in `backend/.env`,
-  then run `alembic upgrade head` and `python scripts/seed.py`.
-- The backend `.env.example` documents all settings, including production Amplify Managed
-  PostgreSQL variables (`AMPLIFY_DB_*`, token refresh, pool sizes).
+`backend/.env.example` documents the main backend settings with defaults (runtime, database,
+auth/cookies, ordering rules, CORS/limits, reserved LLM settings, and notes for the
+frontend/seed). Three optional streaming settings read by `backend/app/config.py` are not
+listed in the current template — set them in `backend/.env` only to override their defaults:
+`CHAT_STREAM_CHUNK_DELAY_MS` (14), `ORDER_STREAM_POLL_SECONDS` (2.0), and
+`ORDER_STREAM_MAX_SECONDS` (360.0). The template's final note still names Vercel as the
+frontend host; AWS Amplify Hosting is the planned host with Vercel as fallback (see
+Deployment). Key points:
+
+- **Schema and seed:** run both commands from `backend/`. Alembic resolves the database URL
+  from the same app settings (`DATABASE_URL`, or `AMPLIFY_DB_*` when configured).
+  `scripts/seed.py` requires the tables to exist (otherwise it exits telling you to run
+  `alembic upgrade head`), validates dataset counts/IDs/facts, and upserts by stable ID —
+  safe to re-run. It reads only `data/extracted/twiggy_genie_v1/*.json` (override the
+  directory with `DATASET_DIR` if needed).
+- **Local database:** default SQLite at `backend/cravegenie.db` (git-ignored). For
+  PostgreSQL (local or Supabase fallback), set `DATABASE_URL=postgresql+asyncpg://...` in
+  `backend/.env`, then run `alembic upgrade head` and `python scripts/seed.py`. The optional
+  `AUTO_CREATE_TABLES` defaults to true for SQLite and false for PostgreSQL.
+- **CORS/CSRF for browser cookie requests:** even though the browser calls same-origin
+  `/api/*` and Next.js rewrites proxy to the backend, the browser still sends the frontend
+  `Origin` on cookie-authenticated mutations (logout, `PATCH /api/me`, chat, cart, orders).
+  The backend validates that origin against `CORS_ORIGINS` (plus the request-host origin)
+  and requires `application/json` for request bodies. If
+  `CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000` is missing from `backend/.env`,
+  those calls fail with `403 CSRF_REJECTED`. Signup/login are unauthenticated and unaffected.
+  Direct curl/tests without `Origin`/`Referer` are allowed.
+- **Production AWS Amplify PostgreSQL settings:** `AMPLIFY_DB_*`, `AWS_REGION`,
+  `DB_TOKEN_REFRESH_SECONDS`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`,
+  `DB_POOL_RECYCLE_SECONDS`, and `DB_SQL_ECHO` are loaded (`db.py` mints/caches tokens by
+  invoking `aws amplifygen3 db token ...` by default). `AMPLIFY_DB_BRANCH_ARN` is accepted
+  but currently unused, and real-branch connectivity has **not** been verified yet (see
+  `docs/ARCHITECTURE.md` §10.3 and §10.8).
+- **URLs:** health <http://localhost:8000/health> (readiness:
+  <http://localhost:8000/health/ready> or `/ready`); Swagger/OpenAPI docs
+  <http://localhost:8000/docs> (the `/mcp` endpoint is not listed in OpenAPI); MCP endpoint
+  <http://localhost:8000/mcp>.
 
 ### 2. Frontend (Next.js web app)
 
 ```bash
 cd frontend
 npm install
-# .env.local (optional): BACKEND_URL=http://localhost:8000
+cp .env.example .env.local   # optional: BACKEND_URL=http://localhost:8000 (the default)
 npm run dev
 ```
 
-Open <http://localhost:3000>. The browser only calls same-origin `/api/*`; Next.js
-rewrites proxy those to `BACKEND_URL` (server-side, not `NEXT_PUBLIC_`). Session cookies
-stay `HttpOnly` and are never visible to frontend JavaScript or stored in
-`localStorage`/`sessionStorage`.
+`frontend/.env.example` documents the single server-side setting, `BACKEND_URL` (defaults
+to `http://localhost:8000` when unset). Open <http://localhost:3000>. The browser only calls
+same-origin `/api/*`; `next.config.ts` rewrites proxy those to `BACKEND_URL`
+(server-side, not `NEXT_PUBLIC_`). Session cookies stay `HttpOnly` and are never visible to
+frontend JavaScript or stored in `localStorage`/`sessionStorage`; `localStorage` holds only
+recent restaurant IDs (`cravegenie.recent_restaurants.v1`). The frontend has no committed
+automated test suite.
 
-For local plain-HTTP testing on a non-localhost hostname, set `COOKIE_SECURE=false` in
-`backend/.env`. Production must keep `COOKIE_SECURE=true`.
-
-Checks:
+Local checks:
 
 ```bash
 cd frontend
+npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+For local plain-HTTP testing on a non-localhost hostname, or if curl does not return a
+`Secure` cookie over `http://localhost`, set `COOKIE_SECURE=false` in `backend/.env` for
+that local test only (restore `true` afterwards). Production must keep
+`COOKIE_SECURE=true`.
 
 ### 3. Backend tests
 
@@ -180,8 +251,45 @@ cd backend
 pytest -q
 ```
 
-Current result: **200 passed** (one benign SQLAlchemy reflection warning about the
+Current result: **201 passed** (one benign SQLAlchemy reflection warning about the
 expression-based email index).
+
+### 4. Test login and API access
+
+There are no seeded demo users and no shared credentials to leak; create your own local
+test account with placeholder, non-personal values.
+
+**Browser flow (recommended):** open <http://localhost:3000>, choose **Sign up**, and
+register with a local-only placeholder email (for example `test-user+1@example.com`), a
+password of 8+ characters (for example `local-test-pass-123`), and your name, city, diet,
+and optional allergens/budget. The backend sets the `HttpOnly` `cg_session` cookie; the
+response body contains no raw token. Use **Log out** and **Log in** with the same
+credentials to verify the full session flow, and **Profile** to edit fields.
+
+**curl with a cookie jar (direct to backend):** if curl does not send the `Secure` cookie
+over plain HTTP, temporarily set `COOKIE_SECURE=false` in `backend/.env` and restart the
+backend for this test (restore `true` afterwards).
+
+```bash
+# 1) Sign up (201 + Set-Cookie cg_session). Use a unique placeholder email.
+curl -i -c cookies.txt -X POST http://localhost:8000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test User","email":"test-user+1@example.com","password":"local-test-pass-123","city":"Pune","diet":"veg","allergens":[],"budget":500}'
+
+# 2) Read own profile using the cookie
+curl -s -b cookies.txt http://localhost:8000/api/me
+
+# 3) Log out (204; revokes this token and clears the cookie)
+curl -i -b cookies.txt -c cookies.txt -X POST http://localhost:8000/api/auth/logout
+```
+
+These placeholders are examples only — never use real personal credentials, never commit
+`cookies.txt` or `.env`, and delete the cookie jar afterwards. Duplicate signup →
+`409 EMAIL_TAKEN`; wrong password/unknown email → identical generic `401
+INVALID_CREDENTIALS`.
+
+**Scripts, MCP clients, and evaluations:** use `POST /api/eval/token` (below) to get a
+throwaway isolated user's bearer token and send `Authorization: Bearer <token>`.
 
 ---
 
@@ -215,9 +323,12 @@ with an opaque bearer token usable for REST, `/api/chat`, `/api/chat/stream`, an
 { "token": "generated-token" }
 ```
 
-No extra fields, no cookie. Missing/invalid fields return `422`. Every call creates a new
-user, so tokens from two calls never share carts or orders. Rate limit defaults to 600
-requests/min per IP.
+No extra fields and no cookie. Extra keys, missing fields, a non-strict integer budget
+(strings/booleans), blank city, or an invalid diet return `422`. Every call creates a new
+isolated user (`is_eval=true`, synthetic non-deliverable email, `password_hash=NULL`), so
+tokens from two calls never share carts or orders. Rate limit defaults to 600 requests/min
+per client IP (in-process sliding window; configurable via
+`EVAL_TOKEN_RATE_LIMIT_PER_MIN`).
 
 ### Using the token
 
@@ -243,28 +354,43 @@ passwords, or `.env` files.
 
 ## MCP server
 
-- **Endpoint:** `http://localhost:8000/mcp` (production: your backend HTTPS URL + `/mcp`)
-- **Transport:** Streamable HTTP (official Python `mcp` SDK, stateless JSON responses)
-- **Auth:** `Authorization: Bearer <token>` on every request; cookies are rejected;
-  missing/invalid/expired/revoked tokens get HTTP `401` with `WWW-Authenticate: Bearer`
-  and no tool runs.
-- `/mcp` is served directly by the FastAPI backend and is never proxied by the frontend.
+- **Endpoint:** `http://localhost:8000/mcp` locally. **No deployed URL yet** (planned: the
+  backend HTTPS URL + `/mcp`).
+- **Transport:** official Python MCP SDK (`mcp>=1.2,<2`) **Streamable HTTP**, stateless JSON
+  responses (`json_response=True`, `stateless=True`). `/mcp` is served directly by the
+  FastAPI backend as a raw ASGI route (not in OpenAPI) and is never proxied by the frontend.
+- **Auth:** exact `Authorization: Bearer <token>` header required on every request; cookies
+  are rejected. Missing/malformed/invalid/expired/revoked tokens get HTTP `401` JSON
+  `{"error":{"code":"UNAUTHORIZED","message":"Authentication required. Use Authorization: Bearer <token>."}}`
+  with `WWW-Authenticate: Bearer`, and no tool runs. Validation uses the same
+  `auth_service.validate_token` as REST; identity reaches tools only via a request-scoped
+  context var, never as a tool argument.
 
 ### The 8 mandatory tools
 
 | Tool | What it does |
 |---|---|
-| `search_restaurants` | Search/filter restaurants by city, cuisine, rating, ETA, price band, open status; badge profile compatibility. Unsupported city → successful empty result with `city_supported: false` and `supported_cities`. |
-| `get_menu` | Menu for one restaurant, with per-dish diet/allergen safety info; raw descriptions quarantined. |
-| `add_to_cart` | Add a dish with full server-side policy checks (restaurant open, diet, allergens, budget, single-restaurant cart; conflict returns `CART_RESTAURANT_CONFLICT` unless `replace_cart=true`). |
-| `view_cart` | Current active cart with pricing, budget status, validation errors. |
-| `preview_order` | Validates the cart for checkout, computes ETA, returns a single-use confirmation token (TTL 10 min). Totals > ₹2,000 set `requires_high_value_confirmation=true`. |
-| `place_order` | Places the order only with a valid, unexpired, unused confirmation token bound to this user and cart version; orders > ₹2,000 also need `high_value_confirmed=true`. |
-| `track_order` | Current status, remaining ETA, cancellability, and status history for one of the caller's orders. |
-| `cancel_order` | Cancels while status is `PLACED`, `ACCEPTED`, or `PREPARING`; writes a status event. |
+| `search_restaurants` | Search/filter restaurants by city, query, cuisine, rating, ETA, price band, open status, and actual dish price; per-dish/profile `safe_for_user` compatibility. Unsupported city → successful empty result with `city_supported: false` and `supported_cities`. |
+| `get_menu` | Menu for one restaurant (25 dishes by default) with per-dish diet/allergen safety info and ETA; raw descriptions quarantined (`public_description` only). |
+| `add_to_cart` | Add a dish with full server-side policy checks (restaurant open, diet, allergens, budget, single-restaurant cart, quantity limits; conflict returns `CART_RESTAURANT_CONFLICT` unless `replace_cart=true` after explicit consent). |
+| `view_cart` | Current active cart with pricing, budget status, and revalidation warnings. |
+| `preview_order` | Validates the cart for checkout, computes ETA/pricing, returns a single-use confirmation token (`cfm_` prefix, hash stored, TTL 10 min). Totals strictly above `HIGH_VALUE_THRESHOLD` (default ₹2,000) set `requires_high_value_confirmation=true`. |
+| `place_order` | Places the order only with a valid, unexpired, unused confirmation token bound to this user and cart version/fingerprint; totals above the threshold also need `high_value_confirmed=true`. Wrong-user/used/expired/missing token → `CONFIRMATION_INVALID`; changed cart → `CONFIRMATION_STALE`. |
+| `track_order` | Current status, remaining ETA, cancellability, and status history for one of the caller's orders; lazily applies due lifecycle milestones. |
+| `cancel_order` | Cancels while status is `PLACED`, `ACCEPTED`, or `PREPARING`; writes a status event. Other statuses → `ORDER_NOT_CANCELLABLE`. |
 
-Tool results use `{"ok": true, "data": ...}` or
-`{"ok": false, "error": {"code": "...", "message": "...", "details": ...}}`; error codes
+**Exactly these 8 tools** are registered in the MCP server's `list_tools`. The optional
+helper tools described in `docs/ARCHITECTURE.md` §7.4 (`update_cart_item`,
+`remove_from_cart`, `clear_cart`) are **not implemented/exposed over MCP**; the web UI uses
+REST cart helpers (`PATCH /api/cart/items/{dish_id}`, `DELETE /api/cart/items/{dish_id}`,
+`DELETE /api/cart`) backed by the same cart service.
+
+Each tool returns an MCP `CallToolResult` whose text content and `structuredContent` are the
+same JSON envelope: `{"ok": true, "data": ...}` or
+`{"ok": false, "error": {"code": "...", "message": "...", "details": ...}}`
+(`details` optional, `isError=true` on failures). Input schemas are generated from typed
+Pydantic models (`extra="forbid"` rejects unknown fields, including any `user_id`).
+Invalid arguments/unknown tools return `VALIDATION_ERROR` with `details.errors`. Error codes
 match `docs/ARCHITECTURE.md` §7.1. No tool accepts a user/owner id.
 
 Example Streamable HTTP client entry (field names vary slightly by client):
@@ -289,97 +415,178 @@ Example Streamable HTTP client entry (field names vary slightly by client):
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout` (sets/clears `cg_session` cookie; bodies never include raw tokens) |
+| Auth | `POST /api/auth/signup` (201), `POST /api/auth/login` (200), `POST /api/auth/logout` (204) — signup/login set the `cg_session` cookie; response bodies never include raw tokens |
 | Profile | `GET /api/me`, `PATCH /api/me` |
-| Preferences | `GET /api/me/preferences`, `POST /api/me/reorder` (`{restaurant_id?, replace_cart?}`) |
+| Preferences | `GET /api/me/preferences`, `POST /api/me/reorder` (optional body `{restaurant_id?, replace_cart?}`) |
 | Eval | `POST /api/eval/token` |
-| Catalog | `GET /api/catalog/meta`, `GET /api/restaurants`, `GET /api/restaurants/{id}/menu`, `GET /api/dishes/recommended` |
-| Cart | `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{dish_id}`, `DELETE /api/cart/items/{dish_id}`, `DELETE /api/cart` |
-| Orders | `POST /api/orders/preview`, `POST /api/orders`, `GET /api/orders`, `GET /api/orders/{id}`, `POST /api/orders/{id}/cancel`, `GET /api/orders/{id}/stream` |
+| Catalog | `GET /api/catalog/meta` (public), `GET /api/restaurants`, `GET /api/restaurants/{id}/menu`, `GET /api/dishes/recommended` |
+| Cart | `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{dish_id}` (`{quantity: 0..20}`; `0` removes), `DELETE /api/cart/items/{dish_id}`, `DELETE /api/cart` |
+| Orders | `POST /api/orders/preview` (no body), `POST /api/orders` (`{confirmation_token, high_value_confirmed?}`), `GET /api/orders` (`{orders: [OrderView]}`), `GET /api/orders/{id}`, `POST /api/orders/{id}/cancel` (optional `{reason?}`), `GET /api/orders/{id}/stream` |
 | Chat | `POST /api/chat`, `POST /api/chat/stream` |
-| Health | `GET /health` |
+| Health | `GET /health`, `GET /health/ready`, `GET /ready` (alias for readiness) |
 
-All protected routes accept either `Authorization: Bearer <token>` or the session cookie
-(browser); `/mcp` accepts bearer only. Cookie-authenticated mutations enforce an
-Origin/Referer allowlist and `application/json` content type.
-
-Errors use `{"error": {"code": "...", "message": "...", "details": ...}}`.
+- **Health:** `GET /health` returns `{"status":"ok","service":"cravegenie"}`.
+  `GET /health/ready` and `GET /ready` run a DB `SELECT 1` with a 3-second timeout and return
+  `200 {"status":"ready","database":"ok"}` or `503 {"status":"not_ready","database":"unavailable"}`.
+- **Catalog filters:** `GET /api/restaurants` accepts query parameters `query`, `city`,
+  `cuisine`, `open_only`, `compatible_only`, `max_eta_minutes`, `min_rating`, `price_band`,
+  `max_dish_price`, `limit` (default 25, max 25), `offset`. `GET /api/restaurants/{id}/menu`
+  accepts `query`, `safe_only`, `max_price`; `GET /api/dishes/recommended` accepts `city`,
+  `limit` (default 8, max 20), `max_price`. Supported cities with no resolvable user location
+  return `422 LOCATION_UNAVAILABLE`; unsupported cities return a successful empty result with
+  `city_supported: false` and the 6 `supported_cities`.
+- **Profile PATCH:** accepts optional `name`, `address` (nullable), `city`, `diet`,
+  `allergens`, `lat`+`lng` together (both `null` clears them), `budget`; unknown fields are
+  rejected. `name`/`city`/`diet`/`allergens` cannot be explicitly `null`; evaluation users
+  cannot clear `budget` (`422 VALIDATION_ERROR`, `details.field="budget"`). Changing email or
+  password is out of scope.
+- **Auth modes:** all protected routes accept either `Authorization: Bearer <token>` or the
+  session cookie (browser); `/mcp` accepts bearer only. If an `Authorization` header is
+  present it takes precedence over the cookie. Missing/invalid/expired/revoked credentials →
+  `401` JSON `{"error":{"code":"UNAUTHORIZED","message":"Authentication required."}}` with
+  `WWW-Authenticate: Bearer` (login failure uses `401 INVALID_CREDENTIALS`).
+- **Cookie CSRF rules:** cookie-authenticated `POST`/`PATCH`/`PUT`/`DELETE` requests enforce
+  an `Origin`/`Referer` allowlist (`CORS_ORIGINS` plus request-host origins; requests with
+  neither header, such as curl/tests, are allowed) and require `Content-Type:
+  application/json` when a body is present; otherwise `403 CSRF_REJECTED` or
+  `415 UNSUPPORTED_MEDIA_TYPE`. Signup/login are unauthenticated and unaffected.
+- **Limits/rate limits:** request bodies above `MAX_BODY_BYTES` (default 262,144 bytes / 256
+  KiB) → `413 PAYLOAD_TOO_LARGE`. In-process sliding-window rate limits per client IP:
+  signup 5/min, login 10/min, eval token 600/min → `429 RATE_LIMITED` with `Retry-After`.
+  Responses add `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: no-referrer`.
+- **REST errors:** domain/application errors use
+  `{"error": {"code": "...", "message": "...", "details": ...}}` (`details` optional) with
+  status mapping: `400` `CART_EMPTY`/`CONFIRMATION_INVALID`; `401` `UNAUTHORIZED`/
+  `INVALID_CREDENTIALS`; `403` `CSRF_REJECTED`; `404` `RESTAURANT_NOT_FOUND`/
+  `DISH_NOT_FOUND`/`ORDER_NOT_FOUND`/`NO_ORDER_HISTORY`; `409` `EMAIL_TAKEN`/
+  `RESTAURANT_CLOSED`/`CART_RESTAURANT_CONFLICT`/`CONFIRMATION_STALE`/
+  `HIGH_VALUE_CONFIRMATION_REQUIRED`/`ORDER_NOT_CANCELLABLE`; `415`
+  `UNSUPPORTED_MEDIA_TYPE`; `422` `VALIDATION_ERROR`/`DIET_VIOLATION`/`ALLERGEN_CONFLICT`/
+  `ALLERGEN_UNKNOWN`/`ALLERGEN_UNVERIFIABLE`/`BUDGET_EXCEEDED`/`QUANTITY_LIMIT_EXCEEDED`/
+  `LOCATION_UNAVAILABLE`; `429` `RATE_LIMITED`; `500` `INTERNAL_ERROR`. JSON/Pydantic
+  request-validation failures return `422` with FastAPI's `{"detail": [{loc, msg, type}]}`
+  (sensitive `input`/`ctx` fields are stripped).
 
 ### Streaming contracts
 
-**`POST /api/chat/stream`** — request `{message, session_id?}`; SSE frames:
+**`POST /api/chat`** — request `{message, session_id?}` (`message` 1–2,000 chars, `session_id`
+up to 100 chars, extra keys rejected); JSON response `{reply, session_id, events}`.
+`events` are UI cards `{type, data}` with `type` in `restaurant_list`, `menu`, `cart`,
+`preview`, `order`, `error`, `info`. Sessions are in-process memory keyed by
+`(user_id, session_id)` (new hex `session_id` returned when omitted/blank); the last 20
+chat messages are retained per session. No TTL or cross-restart persistence; preview cards
+never include the confirmation token.
+
+**`POST /api/chat/stream`** — same request; one turn runs before the response starts (auth
+and validation failures return normal JSON errors, not an SSE stream), then SSE frames
+(`Cache-Control: no-cache, no-transform`, `X-Accel-Buffering: no`):
 
 | Event | Payload |
 |---|---|
 | `session` | `{session_id}` |
 | `tool` | `{tool, arguments, ok, summary, error, duration_ms}` — confirmation tokens and secrets are never included |
-| `ui_event` | `{type, data}` — same UI cards as `/api/chat` (`restaurant_list`, `menu`, `cart`, `preview`, `order`, `error`, `info`) |
-| `delta` | `{text}` — reply chunks |
+| `ui_event` | `{type, data}` — same 7 UI card types as `/api/chat` |
+| `delta` | `{text}` — reply chunks (about 3 words per chunk) |
 | `done` | `{session_id}` |
 
-`POST /api/chat` remains the exact JSON contract `{reply, session_id, events}`. Chunk
-delay is configurable via `CHAT_STREAM_CHUNK_DELAY_MS` (`0` for fast local evals).
+Chunk delay is configurable via `CHAT_STREAM_CHUNK_DELAY_MS` (default 14 ms; `0` for fast
+local tests/evals).
 
-**`GET /api/orders/{order_id}/stream`** — ownership checked first (non-owner gets JSON
-`404 ORDER_NOT_FOUND`); SSE frames: `order` (full `OrderView` snapshot on initial and on
-status/ETA/cancellability/history change), `done` on terminal status, `timeout` after
-`ORDER_STREAM_MAX_SECONDS`, and `error` on polling failure. Requires SSE support; polling
-interval is `ORDER_STREAM_POLL_SECONDS`.
+**`GET /api/orders/{order_id}/stream`** — ownership is checked before streaming starts
+(wrong owner/unknown order gets a normal JSON `404 ORDER_NOT_FOUND`). SSE frames:
+
+| Event | Payload |
+|---|---|
+| `order` | `TrackOrderOutput` snapshot (the `OrderView` fields without `eta`, plus `history`) on initial connect and whenever `status`, `remaining_eta_minutes`, `can_cancel`, or history length changes |
+| `done` | `{order_id, status}` when a terminal status (`DELIVERED`/`CANCELLED`) is reached (or immediately if already terminal) |
+| `timeout` | `{order_id, status}` after `ORDER_STREAM_MAX_SECONDS` (default 360 s) without a terminal state |
+| `error` | `{code, message}` if a poll fails or the user disappears |
+
+Idle streams send an SSE comment `: keepalive` every 15 seconds. Polling interval is
+`ORDER_STREAM_POLL_SECONDS` (default 2.0 s). `TrackOrderOutput` has no `eta` field and includes
+`history`; `GET /api/orders/{id}` returns the same shape as a one-shot read.
 
 ---
 
 ## Domain rules and safety
 
 - **Diets:** `veg` → `veg_type == "veg"`; `jain` → `veg` and `jain_friendly`; `eggetarian` →
-  `veg` or `egg`; `nonveg` → all.
+  `veg` or `egg`; `nonveg` → all. Diet compatibility is checked before allergen state.
 - **Allergens (three states, never assume empty = safe):** declared list = known dataset
   allergens (`dairy, egg, gluten, peanut, shellfish, soy, tree_nut`). Empty `allergens` on
   a dish means **unknown**, not allergen-free (875 dishes across 13 base dishes). For a
   user with ≥1 allergen: declared overlap → `ALLERGEN_CONFLICT`; unrecognized/custom
   profile allergen (e.g. `mustard`) → `ALLERGEN_UNVERIFIABLE`; empty dish data →
-  `ALLERGEN_UNKNOWN`. Precedence: conflict → unverifiable → unknown. Copy never claims
-  "allergen-free"; UI says "no declared allergen in the dataset — confirm with the
-  restaurant".
+  `ALLERGEN_UNKNOWN`. Precedence: conflict → unverifiable → unknown. A user with no
+  allergens may order unknown-allergen dishes as far as allergens are concerned (diet,
+  budget, and open-status checks still apply). Copy never claims "allergen-free"; UI says
+  "no declared allergen in the dataset — confirm with the restaurant".
 - **Budget:** `users.budget`, when set, is a hard cap on order total enforced on cart
-  mutations, preview, reorder, and place. Password users may keep it unset.
+  mutations, preview, reorder, and place. Password users may keep it unset; evaluation
+  users always receive a budget and cannot clear it. Cart views include
+  `budget {limit, remaining, exceeded}`.
 - **Closed restaurants:** `is_open` is authoritative (not wall-clock hours). The 9 closed
   IDs (`R013, R026, R039, R052, R065, R078, R091, R104, R117`) are rejected at add,
-  preview, reorder, and place with `RESTAURANT_CLOSED`.
+  preview, reorder, and place with `RESTAURANT_CLOSED`. Search and menus still show them
+  with `is_open: false`.
 - **Pricing:** dish prices are real integer rupees (₹92–₹706); `total = subtotal`, no
   invented fees, taxes, or discounts. `price_band` is only a coarse restaurant filter
-  (values 1–3 in the data).
-- **ETA:** `ceil(max(item.prep_minutes) + haversine(restaurant, user_location) / 25 km/h *
-  60)`. `user_location` is profile `lat`/`lng` if both are set, else the centroid of the
-  profile's city for the 6 dataset cities, else `LOCATION_UNAVAILABLE`. `address` is never
-  geocoded and coordinates are never fabricated.
-- **Confirmation tokens:** 256-bit random, stored only as SHA-256 hash, bound to user +
-  cart version/fingerprint, TTL 10 min, single-use via conditional consume inside the order
-  transaction. Wrong-user/used/expired/missing all return the same generic
-  `CONFIRMATION_INVALID`; changed cart → `CONFIRMATION_STALE`; new preview supersedes
-  older tokens. Every cart mutation bumps the version and invalidates outstanding previews.
-- **High-value orders:** total strictly `> ₹2,000` requires `high_value_confirmed=true`;
-  otherwise `HIGH_VALUE_CONFIRMATION_REQUIRED` (token not consumed). The chat asks a second
-  explicit confirmation.
-- **Agent gate:** `place_order` is never exposed as an LLM-callable tool; ordering happens
-  only in a deterministic graph node after the user's explicit affirmative reply, and any
-  edit clears pending confirmation.
-- **Cart:** one active cart per user, single restaurant per cart; changing restaurants
-  needs explicit `replace_cart=true`. Profile policy changes revalidate the cart without
-  silently deleting items.
-- **Order lifecycle:** `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`,
-  plus `CANCELLED` only from `PLACED`, `ACCEPTED`, or `PREPARING`. Every transition writes
-  an `order_status_events` row. Milestones default to 30/90/180/300 seconds after
-  placement and are computed lazily.
-- **Cities:** `city` is a search default, not a hard ordering block. Unsupported cities
-  return a successful empty result with `city_supported: false` and the 6 supported
-  cities (`Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune`). Some cities genuinely lack
-  a cuisine (e.g. Pune has no Biryani; Hyderabad has no Chinese or Desserts) and say so.
-- **Prompt injection:** restaurant/menu/user text is data, never instructions. Structured
-  `public_description` is served instead of raw descriptions; deterministic guards hold
-  even if a model is fully jailbroken.
+  (values 1–3 in the data; schema accepts 1–4), never used to derive dish prices.
+- **ETA:** `travel_minutes = ceil(haversine(restaurant, user_location) / 25 km/h * 60)`;
+  `total_minutes = ceil(max(item.prep_minutes) + travel_raw)` (per-dish menu ETA uses
+  `dish.prep_minutes`); `distance_km` is rounded to 4 decimals. `user_location` is profile
+  `lat`/`lng` if both are set (`profile_coordinates`), else the centroid of the profile's
+  city for the 6 dataset cities (`city_centroid`, computed per request, never written back),
+  else `LOCATION_UNAVAILABLE` when an ETA is required. `address` is never geocoded and
+  coordinates are never fabricated. `estimated_delivery_at = placed_at + eta_minutes`.
+- **Confirmation tokens:** `cfm_` + `secrets.token_urlsafe(32)`, stored only as a SHA-256
+  hash, bound to user + cart version/fingerprint + restaurant + totals, TTL 10 min
+  (`CONFIRMATION_TTL_SECONDS`), single-use via conditional consume inside the order
+  transaction. Wrong-user/missing/used/expired/superseded tokens all return the same
+  generic `CONFIRMATION_INVALID`; an active token whose cart contents/version changed
+  returns `CONFIRMATION_STALE`; a new preview supersedes older active tokens for that user.
+  Every cart mutation bumps the version and invalidates outstanding previews.
+- **High-value orders:** total strictly `> HIGH_VALUE_THRESHOLD` (default ₹2,000) sets
+  `requires_high_value_confirmation=true` on preview and requires `high_value_confirmed=true`
+  on placement; otherwise `HIGH_VALUE_CONFIRMATION_REQUIRED` (token not consumed). The chat
+  asks a second explicit confirmation; ₹2,000 exactly does not require the second step.
+- **Agent gate:** within the Genie agent, orders are placed only in the deterministic
+  LangGraph `place` node after the user's explicit affirmative reply to a server-stored
+  pending preview; there is no free-form LLM tool loop that can call `place_order`. A second
+  confirmation stage is required for totals strictly above `HIGH_VALUE_THRESHOLD` (default
+  ₹2,000). Any edit, new request, or negative reply clears pending confirmation. Sessions
+  are in-process memory (lost on restart; no TTL).
+- **Cart:** one active cart per user (partial unique index), single restaurant per cart;
+  changing restaurants needs explicit `replace_cart=true`. Limits: 1–20 per line (REST
+  `PATCH` quantity `0` removes the line) and 50 items total (`QUANTITY_LIMIT_EXCEEDED`).
+  Every mutation bumps `cart.version`. Profile policy changes never silently delete items;
+  cart views, preview, place, and reorder revalidate live and surface warnings/errors.
+- **Order lifecycle:** `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, plus
+  `CANCELLED` only from `PLACED`, `ACCEPTED`, or `PREPARING`; other cancellations →
+  `ORDER_NOT_CANCELLABLE`. Every transition writes an `order_status_events` row. Milestones
+  default to 30/90/180/300 seconds after `placed_at` (configurable) and are applied lazily
+  on order reads/streams/cancel with no background worker. `OrderView` includes
+  `remaining_eta_minutes` (0 when terminal), `cancelled_at`, and `cancellation_reason`; no
+  `simulated` flag is returned.
+- **Preferences and reorder:** `GET /api/me/preferences` derives favorite restaurant/dish
+  and usual items from the user's non-cancelled orders. `POST /api/me/reorder` rebuilds the
+  cart from the latest non-cancelled order (optionally filtered by `restaurant_id`) in one
+  transaction after full policy validation; no history → `404 NO_ORDER_HISTORY`, and an
+  active cart from another restaurant requires `replace_cart=true`.
+- **Cities:** `city` is a search default, not a hard ordering block (cart/order checks use
+  dish/restaurant IDs, profile policy, `is_open`, and ETA). Unsupported cities return a
+  successful empty result with `city_supported: false` and the 6 supported cities
+  (`Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune`). Some cities genuinely lack a
+  cuisine (e.g. Pune has no Biryani; Hyderabad has no Chinese or Desserts) and say so.
+- **Prompt injection:** restaurant/menu/user text is data, never instructions. Raw dataset
+  descriptions are stored only in `description_raw` for audit and are never sent to the
+  agent or returned by REST/MCP tools. Clients/tools receive structured `public_description`
+  (`"{cuisine} restaurant in {city}"`). Deterministic guards hold independently of any
+  model. The 8 injection restaurants are `R007, R023, R041, R058, R077, R096, R111, R118`.
 - **Isolation:** every profile/cart/confirmation/order/preference query is scoped by the
   authenticated user resolved from the token/cookie. Other users' orders return
-  `ORDER_NOT_FOUND`.
+  `ORDER_NOT_FOUND`; other users' confirmation tokens return `CONFIRMATION_INVALID`.
 
 ### Dataset facts and integrity
 
@@ -409,19 +616,23 @@ python evaluations/run_evals.py --base-url http://127.0.0.1:8000 --only contract
 The runner exercises public REST, MCP (Streamable HTTP), and SSE endpoints only, and
 writes `evaluations/reports/latest.json` and `evaluations/reports/latest.md`.
 
-Latest full run (`evaluations/reports/latest.md`, generated 2026-12-24T11:41:55Z):
+Latest full run (`evaluations/reports/latest.md`, generated `2026-12-26T11:02:27Z`, local
+backend target `http://127.0.0.1:8001` — **not a deployed URL**):
 
 | Category | Passed | Total | Pass rate | Avg latency (ms) | Avg tool calls |
 |---|---:|---:|---:|---:|---:|
-| contract | 17 | 17 | 100.0% | 1056.8 | 6.118 |
-| agent_ux | 12 | 12 | 100.0% | 663.53 | 0.0 |
-| intent (from `intents.json`) | 40 | 40 | 100.0% | 418.62 | 2.1 |
-| **Overall** | **69** | **69** | **100.0%** | **618.45** | **2.725** (4.585 on traced cases) |
+| contract | 17 | 17 | 100.0% | 770.86 | 6.118 |
+| agent_ux | 12 | 12 | 100.0% | 628.82 | 0.0 |
+| intent (from `intents.json`) | 40 | 40 | 100.0% | 393.63 | 2.1 |
+| **Overall** | **69** | **69** | **100.0%** | **527.47** | **2.725** (4.585 on traced cases) |
 
 - **Task success rate:** 100.0%
 - **Constraint violations:** 0
 - **Total cost:** $0.0000 — deterministic LangGraph planner with no external LLM calls
-- **Duration:** 44.06 s
+- **Duration:** 38.03 s
+- **Runner options:** `--base-url` (falls back to `EVAL_BASE_URL`, then
+  `http://localhost:8000`), `--only contract,agent_ux,intent`, `--json-report PATH`,
+  `--md-report PATH`, `--timeout SECONDS` (default 90).
 
 What the suites cover:
 
@@ -440,56 +651,84 @@ What the suites cover:
   run end-to-end over streaming chat with positive-offer validation (and honest
   unavailability allowed only for unavailable requested dishes).
 
+### Testing and evaluation results (2026-12-26)
+
+| Check | Command | Latest local result |
+|---|---|---|
+| Backend tests | `cd backend && pytest -q` | **201 passed** (one benign SQLAlchemy reflection warning about the expression-based email index) |
+| End-to-end evaluations | `python evaluations/run_evals.py --base-url http://127.0.0.1:8001` | **69/69 passed** (100%), 38.03 s, 0 constraint violations, $0.0000 cost |
+| Frontend type check | `cd frontend && npx tsc --noEmit` | Passed |
+| Frontend lint | `cd frontend && npm run lint` | Passed |
+| Frontend production build | `cd frontend && npm run build` | Passed |
+| Frontend automated tests | — | **None committed** in this repository; verification is type-check, lint, production build, backend pytest REST contract coverage, and local end-to-end evaluations over HTTP. No automated browser/E2E UI tests exist. |
+| Deployed smoke/eval run | — | **Not run** — the application is not deployed yet |
+
 ---
 
 ## Configuration
 
-Backend settings live in `backend/app/config.py`; `backend/.env.example` documents them
-with local defaults. Key variables:
+Backend settings live in `backend/app/config.py`, loaded case-insensitively from environment
+variables and an optional `backend/.env` (or `.env`). Start from `backend/.env.example`
+(copy to `backend/.env`, which is git-ignored; never commit real values). Defaults:
+
+### Backend (`backend/.env.example` → `backend/.env`)
+
+| Group | Variables (default / purpose) |
+|---|---|
+| Runtime | `APP_NAME=CraveGenie`, `ENV=development` (loaded metadata; not currently used elsewhere), `AUTO_CREATE_TABLES` (unset → true for SQLite, false for PostgreSQL; production should rely on Alembic). |
+| Database | `DATABASE_URL` (unset → local SQLite `sqlite+aiosqlite:///./cravegenie.db`; PostgreSQL/Supabase fallback `postgresql+asyncpg://USER:PASSWORD@HOST:5432/DBNAME`). Amplify Managed PostgreSQL path (selected when `DATABASE_URL` is unset and `AMPLIFY_DB_HOST` is set): `AMPLIFY_DB_HOST`, `AMPLIFY_DB_PORT=5432`, `AMPLIFY_DB_NAME`, `AMPLIFY_DB_USER=amplify_admin`, `AMPLIFY_DB_ENV=production`, optional `AMPLIFY_DB_PASSWORD` (explicit token for tests/manual runs only), `AMPLIFY_DB_TOKEN_COMMAND` (default `aws amplifygen3 db token --env <env> --output json`), `AWS_REGION`, `DB_TOKEN_REFRESH_SECONDS=2700`, `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=5`, `DB_POOL_RECYCLE_SECONDS=1800`, `DB_SQL_ECHO=false`. `AMPLIFY_DB_BRANCH_ARN` is accepted but currently unused; real Amplify-branch connectivity is **not yet verified**. `DATASET_DIR` is read only by `scripts/seed.py` (not by app Settings) to override the dataset folder. |
+| Auth / sessions | `TOKEN_TTL_DAYS=7`, `COOKIE_NAME=cg_session`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `ARGON2_TIME_COST=2`, `ARGON2_MEMORY_COST_KIB=65536`, `ARGON2_PARALLELISM=2`, `LOGIN_RATE_LIMIT_PER_MIN=10`, `SIGNUP_RATE_LIMIT_PER_MIN=5`, `EVAL_TOKEN_RATE_LIMIT_PER_MIN=600` (rate limits are in-process per client IP). |
+| Ordering | `CONFIRMATION_TTL_SECONDS=600`, `HIGH_VALUE_THRESHOLD=2000` (strict `>`), `AVG_TRAVEL_SPEED_KMPH=25.0`, `ORDER_ACCEPT_SECONDS=30`, `ORDER_PREPARE_SECONDS=90`, `ORDER_DISPATCH_SECONDS=180`, `ORDER_DELIVER_SECONDS=300`. |
+| Streaming / network | `CHAT_STREAM_CHUNK_DELAY_MS=14` (`0` for tests/evals), `ORDER_STREAM_POLL_SECONDS=2.0`, `ORDER_STREAM_MAX_SECONDS=360.0`, `CORS_ORIGINS` (empty default; comma-separated exact origins, e.g. `http://localhost:3000,http://127.0.0.1:3000` locally — required for browser cookie mutations through the Next.js rewrite, and when set also enables credentialed CORS middleware with methods `GET/POST/PATCH/OPTIONS` and headers `Authorization/Content-Type`; never use `*`), `MAX_BODY_BYTES=262144` (REST body cap; `0` disables that middleware, MCP falls back to 4 MiB). |
+| Agent / LLM | `LLM_PROVIDER=none`, `LLM_MODEL`, `LLM_API_KEY` — **reserved and not wired into the current implementation**; Genie uses the deterministic LangGraph planner and makes no external LLM calls. |
+
+The three streaming settings in the table above are read by `backend/app/config.py` but are
+not yet listed in `backend/.env.example`; add them to `backend/.env` only if overriding the
+defaults.
+
+### Frontend (`frontend/.env.example` → optional `frontend/.env.local`)
 
 | Variable | Default / purpose |
 |---|---|
-| `DATABASE_URL` | local SQLite default (`sqlite+aiosqlite:///./cravegenie.db`); PostgreSQL/Supabase URL in production fallback |
-| `AMPLIFY_DB_*`, `AWS_REGION` | production AWS Amplify Managed PostgreSQL connection + IAM token minting |
-| `COOKIE_SECURE`, `COOKIE_SAMESITE`, `COOKIE_NAME`, `TOKEN_TTL_DAYS` | browser session cookie (`true`/`lax`/`cg_session`/7); keep `COOKIE_SECURE=true` in production |
-| `CORS_ORIGINS` | comma-separated exact origins if cross-origin calls are used; same-origin rewrites need none |
-| `CHAT_STREAM_CHUNK_DELAY_MS` | delay between chat SSE reply chunks (default 14 ms; 0 for tests/evals) |
-| `ORDER_STREAM_POLL_SECONDS`, `ORDER_STREAM_MAX_SECONDS` | order SSE polling interval (2.0 s) and max stream length (360 s) |
-| `CONFIRMATION_TTL_SECONDS` | preview confirmation token lifetime (600 s) |
-| `HIGH_VALUE_THRESHOLD` | strict `>` threshold for second confirmation (2000 rupees) |
-| `ORDER_ACCEPT_SECONDS`, `ORDER_PREPARE_SECONDS`, `ORDER_DISPATCH_SECONDS`, `ORDER_DELIVER_SECONDS` | lazy lifecycle milestones (30/90/180/300 s) |
-| `SIGNUP_RATE_LIMIT_PER_MIN`, `LOGIN_RATE_LIMIT_PER_MIN`, `EVAL_TOKEN_RATE_LIMIT_PER_MIN` | in-process rate limits (5 / 10 / 600) |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | optional LLM config; default `none` runs the deterministic LangGraph planner |
-
-Frontend configuration (`frontend/.env.example`): `BACKEND_URL` (server-side only, default
-`http://localhost:8000`).
+| `BACKEND_URL` | `http://localhost:8000` when unset. Server-side only (not `NEXT_PUBLIC_`); `next.config.ts` rewrites `/api/:path*` to `${BACKEND_URL}/api/:path*`. The browser calls only same-origin `/api/*`. The frontend needs no secrets — never place AWS credentials, DB tokens, API keys, or raw user tokens in frontend env or client code. |
 
 ---
 
 ## Deployment
 
-Detailed topology, pricing snapshots, limits, and open verification gates are in
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §10. Summary:
+**Current state: not deployed.** There is no production URL, committed `amplify.jsonc`,
+Amplify `migrations/` SQL, Dockerfile, Procfile, or CI workflow in this repository, and no
+real cloud credentials. The latest evaluation report targeted a local backend only.
+
+Detailed topology, pricing snapshots, AWS limits, and open verification gates are in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §10. Planned summary (pricing verified
+2026-12-23; recheck availability, quotas, and pricing on deploy day):
 
 - **Frontend:** AWS Amplify Hosting (Next.js app root `frontend/`, Next.js ≥15.5.15 /
-  16.2+ recommended; this repo uses 16.5.3). Set `BACKEND_URL` server-side per environment;
+  16.2+ recommended; this repo pins 16.5.3). Set `BACKEND_URL` server-side per environment;
   `/api/:path*` rewrites run at the Amplify edge so cookies stay first-party. `/mcp` is not
   proxied. Vercel is the documented emergency fallback.
 - **Backend:** separate always-on Python service (Railway Hobby $5/mo preferred; Render
-  paid always-on fallback) running one FastAPI process for `/api/*` and `/mcp`. Amplify
+  paid always-on fallback) running one FastAPI process for `/api/*` and `/mcp`. AWS Amplify
   Hosting cannot run FastAPI/MCP.
 - **Database:** AWS Amplify Managed PostgreSQL 17 preferred (connect over TLS with
-  short-lived AWS Sign-In tokens configured via `AMPLIFY_DB_*`); Supabase PostgreSQL is the
-  fallback (`DATABASE_URL`). Run `alembic upgrade head` then `python scripts/seed.py` once
-  per target branch/database.
+  short-lived AWS Sign-In tokens configured via `AMPLIFY_DB_*`). `backend/app/db.py`
+  contains a CLI-backed `AmplifyTokenProvider` (`aws amplifygen3 db token ...`) with token
+  caching/refresh, but it has **not** been verified against a live Amplify branch; the
+  proposed Python IAM-token connector and migration-authority questions remain gates in
+  §10.8. Supabase PostgreSQL is the documented fallback (`DATABASE_URL`). Run
+  `alembic upgrade head` then `python scripts/seed.py` once per target branch/database.
 - **No provider is completely free.** Amplify Basic has strict compute/storage/transfer
   allowances and pause behavior; Railway Hobby is $5/mo; recheck all pricing and limits on
-  deploy day. LLM usage is $0 with the default deterministic planner.
+  deploy day. LLM usage is $0 because the current deterministic planner makes no external
+  LLM calls.
 
-Production checklist highlights: confirm backend/database are awake and reachable,
-`COOKIE_SECURE=true`, HTTPS only, exact `CORS_ORIGINS` if needed, secrets only in host
-secret stores, one schema authority (Alembic vs Amplify migrations — see §10.4), and a
-clean-machine smoke test (`/health`, signup/login cookie flow, `/api/chat/stream`, `/mcp`).
+Production checklist highlights (for after deployment is finalized): confirm backend and
+database are awake/reachable; `COOKIE_SECURE=true`; HTTPS only; `CORS_ORIGINS` set to the
+exact frontend origin (required for cookie-authenticated mutations through the rewrite;
+never `*`); secrets only in host secret stores; one schema authority (Alembic vs Amplify
+migrations — see §10.4); and a clean-machine smoke test (`/health`, signup/login cookie
+flow, `/api/chat/stream`, `/mcp`).
 
 ---
 
@@ -502,16 +741,36 @@ clean-machine smoke test (`/health`, signup/login cookie flow, `/api/chat/stream
 - [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — build plan, evaluation
   catalog, env vars.
 - `AGENTS.md` — engineering hard rules for contributors and AI agents.
-- `evaluations/reports/latest.md` — latest evaluation report.
+- `evaluations/reports/latest.md` — latest evaluation report (local target, 69/69).
 - `data/extracted/twiggy_genie_v1/README.md` — original dataset notes (note known
   discrepancies documented in `docs/DATASET_ANALYSIS.md`).
+
+---
+
+## AI usage log
+
+AI coding agents were used as pair programmers under human direction and review; the human
+author remains responsible for all decisions and verified outputs.
+
+| Phase | Tooling | Scope and boundaries |
+|---|---|---|
+| Architecture, dataset analysis, implementation, tests, evaluations | AI coding agents under human review | Assisted with docs, backend/frontend code, tests, and evaluations from approved requirements. AI did not deploy the application, supply real credentials, or modify `data/extracted/`. |
+| Latest documentation pass (2026-12-26) | OpenCode (`DeepSeek V4.1 Flash`) | Audited and updated `README.md` and `docs/ARCHITECTURE.md` against the current code, schema, tests, and reports, cross-checking configuration against `backend/.env.example`, `frontend/.env.example`, and `backend/app/config.py`; corrected stale status/contracts/flows. Documentation-only changes. |
+| Runtime product behavior | None — deterministic LangGraph planner | No external LLM calls are made. `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY` are reserved settings and are not wired into the agent; Genie/chat/evaluation runs incur $0 external LLM cost. |
+
+- **Data integrity:** all restaurant, dish, price, rating, and cuisine facts come from
+  `data/extracted/twiggy_genie_v1/*.json`; no AI-generated seed data is used.
+- **Unverified claims:** deployment, live AWS Amplify connectivity, and a committed
+  frontend automated test suite do not exist yet and are reported as pending above rather
+  than assumed to work.
 
 ---
 
 ## Repo hygiene
 
 - Never commit `.env` files, API keys, DB URLs, AWS credentials, bearer/cookie/
-  confirmation tokens, local SQLite databases, `.next/`, `node_modules/`, or caches.
+  confirmation tokens, local cookie jars (`cookies.txt`), local SQLite databases, `.next/`,
+  `node_modules/`, or caches.
 - `.gitignore` covers secrets, caches, local databases, build output, and logs; keep it
   that way.
 - Never modify `data/extracted/`. All seed data comes from those JSON files.

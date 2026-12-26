@@ -428,8 +428,8 @@ export default function GeniePanel() {
   const latestTracked = activeTracked.length > 0 ? activeTracked[activeTracked.length - 1] : null;
   const hasCartBar = (cart?.item_count ?? 0) > 0 && pathname !== "/checkout";
   const fabBottom = hasCartBar
-    ? "bottom-[calc(132px+env(safe-area-inset-bottom))] lg:bottom-6"
-    : "bottom-[calc(76px+env(safe-area-inset-bottom))] lg:bottom-6";
+    ? "bottom-[calc(152px+env(safe-area-inset-bottom))] lg:bottom-6"
+    : "bottom-[calc(88px+env(safe-area-inset-bottom))] lg:bottom-6";
 
   if (!genieOpen) {
     return (
@@ -439,12 +439,14 @@ export default function GeniePanel() {
         aria-label="Ask the Genie"
         aria-haspopup="dialog"
         aria-expanded={false}
-        className={`fixed right-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#1c1c1c] py-2.5 pl-2.5 pr-4 text-white shadow-[0_20px_40px_-16px_rgba(28,28,28,0.75)] transition-all hover:-translate-y-0.5 hover:bg-[#332828] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 sm:right-6 ${fabBottom}`}
+        className={`cg-genie-fab fixed right-4 z-40 inline-flex items-center gap-3 rounded-full border border-white/25 bg-[#e23744] py-2 pl-2 pr-5 text-white shadow-[0_22px_42px_-16px_rgba(226,55,68,0.85)] transition-all hover:-translate-y-0.5 hover:bg-[#c2232f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1c1c] focus-visible:ring-offset-2 sm:right-6 ${fabBottom}`}
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e23744]">
-          <SparklesIcon className="h-4 w-4" />
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20">
+          <SparklesIcon className="h-[22px] w-[22px]" />
         </span>
-        <span className="text-sm font-bold">Ask Genie</span>
+        <span className="whitespace-nowrap text-base font-extrabold tracking-tight">
+          Ask the Genie
+        </span>
       </button>
     );
   }
@@ -456,14 +458,14 @@ export default function GeniePanel() {
       aria-label="CraveGenie assistant"
       className="animate-cg-slide-up fixed inset-0 z-[60] flex flex-col overflow-hidden bg-[#fff8f8] lg:inset-auto lg:bottom-6 lg:right-6 lg:h-[min(720px,calc(100vh-3rem))] lg:w-[430px] lg:max-w-[calc(100vw-3rem)] lg:rounded-[2rem] lg:border lg:border-[#f1e1e1] lg:shadow-[0_40px_90px_-35px_rgba(110,22,32,0.7)]"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-[#f1e1e1] bg-white px-4 py-3.5 lg:px-5">
+      <header className="flex items-center justify-between gap-3 border-b border-[#f1e1e1] bg-white px-4 py-4 lg:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <GenieAvatar className="h-10 w-10" />
+          <GenieAvatar className="h-11 w-11" />
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 font-display text-base font-extrabold leading-tight tracking-tight text-[#1c1c1c]">
+            <h2 className="flex items-center gap-2 font-display text-[17px] font-extrabold leading-tight tracking-tight text-[#1c1c1c]">
               CraveGenie Assistant
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                   pending
                     ? "bg-amber-50 text-amber-800"
                     : "bg-emerald-50 text-emerald-800"
@@ -471,14 +473,14 @@ export default function GeniePanel() {
               >
                 <span
                   aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-2 w-2 rounded-full ${
                     pending ? "animate-pulse bg-amber-500" : "bg-emerald-500"
                   }`}
                 />
                 {pending ? "Thinking" : "Ready"}
               </span>
             </h2>
-            <p className="truncate text-xs text-[#7d6a6a]">
+            <p className="truncate text-[13px] text-[#7d6a6a]">
               Real menus · {cityForSearch}
               {profile.budget !== null ? ` · ${formatRupees(profile.budget)} cap` : ""}
             </p>
@@ -488,9 +490,9 @@ export default function GeniePanel() {
           type="button"
           onClick={closeGenie}
           aria-label="Close Genie"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#eddada] bg-white text-[#5c4b4b] transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#eddada] bg-white text-[#5c4b4b] transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
         >
-          <XIcon className="h-5 w-5" />
+          <XIcon className="h-[22px] w-[22px]" />
         </button>
       </header>
 
@@ -518,18 +520,18 @@ export default function GeniePanel() {
         ))}
 
         {messages.length === 1 && !pending ? (
-          <div className="pl-10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#a39292]">
+          <div className="pl-11">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a39292]">
               Try asking
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {quickPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => sendPrompt(prompt)}
                   disabled={pending}
-                  className="cg-chip px-3 py-1.5 text-xs"
+                  className="cg-chip px-3.5 py-2 text-[13px]"
                 >
                   {prompt}
                 </button>
@@ -542,7 +544,7 @@ export default function GeniePanel() {
       {latestTracked ? (
         <div
           aria-live="polite"
-          className="flex items-center gap-2 border-t border-[#f1e1e1] bg-[#fff4f4] px-4 py-2 text-[11px] lg:px-5"
+          className="flex items-center gap-2 border-t border-[#f1e1e1] bg-[#fff4f4] px-4 py-2.5 text-xs lg:px-5"
         >
           <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e23744] opacity-60" />
@@ -562,17 +564,17 @@ export default function GeniePanel() {
         <div
           role="group"
           aria-label="Second confirmation for high-value order"
-          className="border-t border-amber-300 bg-amber-50 px-4 py-3 lg:px-5"
+          className="border-t border-amber-300 bg-amber-50 px-4 py-3.5 lg:px-5"
         >
-          <p className="flex items-start gap-2 text-xs font-semibold leading-relaxed text-amber-950">
-            <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="flex items-start gap-2 text-[13px] font-semibold leading-relaxed text-amber-950">
+            <AlertTriangleIcon className="mt-0.5 h-[18px] w-[18px] shrink-0" />
             <span>
               This order is {formatRupees(highValueSecond.total)}, above{" "}
               {formatRupees(highValueSecond.threshold)}. The server needs one more explicit
               confirmation before placing it.
             </span>
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2.5">
             <button
               type="button"
               disabled={pending}
@@ -580,7 +582,7 @@ export default function GeniePanel() {
                 setHighValueSecond(null);
                 void sendMessage("yes, confirm high value order");
               }}
-              className="cg-btn-primary px-4 py-2 text-xs"
+              className="cg-btn-primary px-4 py-2.5 text-[13px]"
             >
               Yes, confirm high-value order
             </button>
@@ -591,7 +593,7 @@ export default function GeniePanel() {
                 setHighValueSecond(null);
                 void sendMessage("no");
               }}
-              className="cg-btn-secondary px-4 py-2 text-xs"
+              className="cg-btn-secondary px-4 py-2.5 text-[13px]"
             >
               No, cancel
             </button>
@@ -599,8 +601,8 @@ export default function GeniePanel() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="border-t border-[#f1e1e1] bg-white p-3 lg:px-4">
-        <div className="flex items-center gap-2">
+      <form onSubmit={handleSubmit} className="border-t border-[#f1e1e1] bg-white p-3.5 lg:px-4">
+        <div className="flex items-center gap-2.5">
           <label htmlFor={inputId} className="sr-only">
             Message the Genie
           </label>
@@ -614,23 +616,23 @@ export default function GeniePanel() {
             autoComplete="off"
             maxLength={1000}
             disabled={pending}
-            className="min-w-0 flex-1 rounded-full border border-[#eddada] bg-white px-4 py-2.5 text-sm text-[#1c1c1c] placeholder:text-[#b3a2a2] transition-colors focus:border-[#e23744] focus:outline-none focus:ring-4 focus:ring-[#e23744]/10 disabled:cursor-not-allowed disabled:bg-[#fff4f4]"
+            className="min-w-0 flex-1 rounded-full border border-[#eddada] bg-white px-4 py-3 text-base text-[#1c1c1c] placeholder:text-[#b3a2a2] transition-colors focus:border-[#e23744] focus:outline-none focus:ring-4 focus:ring-[#e23744]/10 disabled:cursor-not-allowed disabled:bg-[#fff4f4]"
           />
           <button
             type="submit"
             disabled={pending || !input.trim()}
             aria-label={pending ? "Sending message" : "Send message"}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e23744] text-white shadow-[0_10px_20px_-10px_rgba(226,55,68,0.9)] transition-colors hover:bg-[#c2232f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e23744] text-white shadow-[0_10px_20px_-10px_rgba(226,55,68,0.9)] transition-colors hover:bg-[#c2232f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? (
-              <Spinner className="h-4 w-4" />
+              <Spinner className="h-[18px] w-[18px]" />
             ) : (
-              <SendIcon className="h-4 w-4" />
+              <SendIcon className="h-[18px] w-[18px]" />
             )}
           </button>
         </div>
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-[#918080]">
-          <ShieldIcon className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600" />
+        <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-[#918080]">
+          <ShieldIcon className="mt-px h-4 w-4 shrink-0 text-emerald-600" />
           <span>
             Diet, allergen and budget checks run server-side. Orders are placed only after
             your explicit confirmation — above ₹2,000 asks again.
@@ -667,7 +669,7 @@ function MessageItem({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[86%] rounded-2xl rounded-br-md bg-[#1c1c1c] px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-sm">
+        <div className="max-w-[86%] rounded-2xl rounded-br-md bg-[#1c1c1c] px-4 py-3 text-[15px] leading-relaxed text-white shadow-sm">
           <p className="whitespace-pre-line break-words">{message.text}</p>
         </div>
       </div>
@@ -690,10 +692,10 @@ function MessageItem({
 
   return (
     <div className="flex items-start gap-2.5">
-      <GenieAvatar className="mt-0.5 h-8 w-8" />
+      <GenieAvatar className="mt-0.5 h-9 w-9" />
       <div className="min-w-0 flex-1">
         <div
-          className={`max-w-[94%] rounded-2xl rounded-tl-md border px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
+          className={`max-w-[94%] rounded-2xl rounded-tl-md border px-4 py-3 text-[15px] leading-relaxed shadow-sm ${
             message.failed
               ? "border-rose-200 bg-rose-50 text-rose-800"
               : "border-[#f1e1e1] bg-white text-[#2d2424]"
@@ -701,8 +703,8 @@ function MessageItem({
           aria-busy={streaming || undefined}
         >
           {message.failed ? (
-            <span className="mb-1 flex items-center gap-1.5 text-xs font-bold text-rose-700">
-              <AlertTriangleIcon className="h-3.5 w-3.5" />
+            <span className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-rose-700">
+              <AlertTriangleIcon className="h-4 w-4" />
               Request failed
             </span>
           ) : null}
@@ -719,7 +721,7 @@ function MessageItem({
           ) : streaming ? (
             <p
               role="status"
-              className="flex items-center gap-2 text-xs font-medium text-[#7d6a6a]"
+              className="flex items-center gap-2 text-[13px] font-medium text-[#7d6a6a]"
             >
               <span className="flex items-center gap-1" aria-hidden="true">
                 <span className="cg-dot h-1.5 w-1.5 rounded-full bg-[#e23744]" />
@@ -736,19 +738,19 @@ function MessageItem({
         ) : null}
 
         {message.events && message.events.length > 0 ? (
-          <div className="mt-2 space-y-2.5">
+          <div className="mt-2.5 space-y-2.5">
             {activity.length > 0 ? (
               <div
                 className="flex flex-wrap items-center gap-1.5"
                 aria-label="Tool activity from this reply"
               >
-                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#a39292]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#a39292]">
                   Activity
                 </span>
                 {activity.map((item) => (
                   <span
                     key={item.label}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#f1e1e1] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#5c4b4b]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#f1e1e1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#5c4b4b]"
                   >
                     {item.icon}
                     {item.label}
@@ -789,39 +791,39 @@ function ToolTraceList({ tools, live }: { tools: ToolTraceEvent[]; live: boolean
         type="button"
         onClick={() => setOverride(!open)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
       >
-        <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5c4b4b]">
-          <SparklesIcon className="h-3.5 w-3.5 shrink-0 text-[#e23744]" />
+        <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5c4b4b]">
+          <SparklesIcon className="h-4 w-4 shrink-0 text-[#e23744]" />
           <span>
             {tools.length} tool {tools.length === 1 ? "call" : "calls"}
           </span>
           {live ? (
-            <span className="text-[10px] font-bold uppercase tracking-wide text-[#c2232f]">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[#c2232f]">
               running…
             </span>
           ) : null}
           {failed > 0 ? (
-            <span className="text-[10px] font-semibold text-rose-700">
+            <span className="text-[11px] font-semibold text-rose-700">
               {failed} failed
             </span>
           ) : null}
         </span>
         <ChevronDownIcon
-          className={`h-3.5 w-3.5 shrink-0 text-[#918080] transition-transform ${
+          className={`h-4 w-4 shrink-0 text-[#918080] transition-transform ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
       {open ? (
-        <ol className="space-y-1.5 border-t border-[#f1e1e1] px-2.5 py-2">
+        <ol className="space-y-1.5 border-t border-[#f1e1e1] px-3 py-2.5">
           {tools.map((tool, index) => (
             <li
               key={`${tool.tool}-${index}`}
-              className="rounded-lg border border-[#f1e1e1] bg-white px-2.5 py-1.5 text-[11px]"
+              className="rounded-lg border border-[#f1e1e1] bg-white px-3 py-2 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <span className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-[#2d2424]">
+                <span className="flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#2d2424]">
                   <span
                     aria-hidden="true"
                     className={`inline-block h-1.5 w-1.5 rounded-full ${
@@ -830,23 +832,23 @@ function ToolTraceList({ tools, live }: { tools: ToolTraceEvent[]; live: boolean
                   />
                   {tool.tool}
                 </span>
-                <span className="text-[10px] tabular-nums text-[#918080]">
+                <span className="text-[11px] tabular-nums text-[#918080]">
                   {tool.duration_ms} ms
                 </span>
               </div>
               {Object.keys(tool.arguments).length > 0 ? (
-                <p className="mt-0.5 break-all font-mono text-[10px] text-[#7d6a6a]">
+                <p className="mt-0.5 break-all font-mono text-[11px] text-[#7d6a6a]">
                   {JSON.stringify(tool.arguments)}
                 </p>
               ) : null}
               {tool.ok ? (
                 tool.summary ? (
-                  <p className="mt-0.5 break-words text-[11px] text-[#453535]">
+                  <p className="mt-0.5 break-words text-xs text-[#453535]">
                     {tool.summary}
                   </p>
                 ) : null
               ) : (
-                <p className="mt-0.5 break-words text-[11px] font-semibold text-rose-700">
+                <p className="mt-0.5 break-words text-xs font-semibold text-rose-700">
                   {tool.error?.code ?? "ERROR"}:{" "}
                   {tool.error?.message ?? tool.summary ?? "Tool call failed"}
                 </p>
@@ -926,14 +928,14 @@ function EventCard({
     case "error":
       return (
         <EventShell
-          icon={<AlertTriangleIcon className="h-3 w-3" />}
+          icon={<AlertTriangleIcon className="h-3.5 w-3.5" />}
           label="Notice"
           tone="danger"
         >
-          <p className="break-words text-xs font-semibold leading-relaxed text-rose-900">
+          <p className="break-words text-[13px] font-semibold leading-relaxed text-rose-900">
             {event.data.message}
           </p>
-          <p className="mt-0.5 break-all font-mono text-[10px] text-rose-700/80">
+          <p className="mt-0.5 break-all font-mono text-[11px] text-rose-700/80">
             {event.data.code}
           </p>
         </EventShell>
@@ -941,10 +943,10 @@ function EventCard({
     case "info":
       return (
         <EventShell
-          icon={<InfoIcon className="h-3 w-3" />}
+          icon={<InfoIcon className="h-3.5 w-3.5" />}
           label={event.data.title || "Update"}
         >
-          <p className="break-words text-xs leading-relaxed text-[#453535]">
+          <p className="break-words text-[13px] leading-relaxed text-[#453535]">
             {event.data.message}
           </p>
         </EventShell>
@@ -979,14 +981,14 @@ function EventShell({
   }[tone];
 
   return (
-    <section className={`rounded-2xl border p-3 shadow-[0_10px_24px_-22px_rgba(110,22,32,0.5)] ${shellStyles}`}>
-      <div className="mb-2 flex items-center gap-1.5">
+    <section className={`rounded-2xl border p-3.5 shadow-[0_10px_24px_-22px_rgba(110,22,32,0.5)] ${shellStyles}`}>
+      <div className="mb-2.5 flex items-center gap-2">
         <span
-          className={`flex h-5 w-5 items-center justify-center rounded-md ${iconStyles}`}
+          className={`flex h-6 w-6 items-center justify-center rounded-md ${iconStyles}`}
         >
           {icon}
         </span>
-        <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7d6a6a]">
+        <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-[#7d6a6a]">
           {label}
         </h4>
       </div>
@@ -1009,19 +1011,19 @@ function RestaurantListEventCard({
   if (data.city_supported === false) {
     return (
       <EventShell
-        icon={<MapPinIcon className="h-3 w-3" />}
+        icon={<MapPinIcon className="h-3.5 w-3.5" />}
         label="Restaurant results"
         tone="amber"
       >
-        <p className="text-xs font-semibold text-amber-900">
+        <p className="text-[13px] font-semibold text-amber-900">
           That city isn&apos;t covered by the dataset yet.
         </p>
         {data.supported_cities.length > 0 ? (
-          <p className="mt-1 text-xs leading-relaxed text-amber-800">
+          <p className="mt-1 text-[13px] leading-relaxed text-amber-800">
             Supported cities: {data.supported_cities.join(", ")}.
           </p>
         ) : null}
-        <p className="mt-1 text-xs leading-relaxed text-amber-800">
+        <p className="mt-1 text-[13px] leading-relaxed text-amber-800">
           No restaurants were invented to fill the gap.
         </p>
       </EventShell>
@@ -1031,11 +1033,11 @@ function RestaurantListEventCard({
   if (data.results.length === 0) {
     return (
       <EventShell
-        icon={<StoreIcon className="h-3 w-3" />}
+        icon={<StoreIcon className="h-3.5 w-3.5" />}
         label="Restaurant results"
         tone="amber"
       >
-        <p className="text-xs leading-relaxed text-amber-900">
+        <p className="text-[13px] leading-relaxed text-amber-900">
           No restaurants matched this search. Try another cuisine or dish, or ask the Genie
           for a safe recommendation.
         </p>
@@ -1048,25 +1050,25 @@ function RestaurantListEventCard({
 
   return (
     <EventShell
-      icon={<StoreIcon className="h-3 w-3" />}
+      icon={<StoreIcon className="h-3.5 w-3.5" />}
       label={`Restaurant results · ${total} matched`}
     >
-      <ul className="space-y-2">
+      <ul className="space-y-2.5">
         {shown.map((restaurant) => {
           const eta = formatEta(restaurant.min_safe_eta_minutes);
           return (
             <li
               key={restaurant.id}
-              className="rounded-xl border border-[#f1e1e1] bg-white px-2.5 py-2"
+              className="rounded-xl border border-[#f1e1e1] bg-white px-3 py-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <p className="break-words text-xs font-bold text-[#1c1c1c]">
+                    <p className="break-words text-[13px] font-bold text-[#1c1c1c]">
                       {restaurant.name}
                     </p>
                     <span
-                      className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                         restaurant.is_open
                           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                           : "border-rose-200 bg-rose-50 text-rose-800"
@@ -1075,35 +1077,35 @@ function RestaurantListEventCard({
                       {restaurant.is_open ? "Open" : "Closed"}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[#7d6a6a]">
+                  <p className="mt-0.5 text-xs text-[#7d6a6a]">
                     {restaurant.cuisine} · {restaurant.city}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <RatingBadge value={restaurant.rating} />
                     {restaurant.safe_dish_count !== null ? (
-                      <span className="text-[11px] font-semibold text-emerald-700">
+                      <span className="text-xs font-semibold text-emerald-700">
                         {restaurant.safe_dish_count} fit your profile
                       </span>
                     ) : null}
                     {eta ? (
-                      <span className="text-[11px] text-[#7d6a6a]">ETA from {eta}</span>
+                      <span className="text-xs text-[#7d6a6a]">ETA from {eta}</span>
                     ) : null}
                   </div>
                 </div>
                 <Link
                   href={`/restaurant/${restaurant.id}`}
                   onClick={onClose}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#e23744]/30 bg-[#fff4f4] px-2.5 py-1.5 text-[11px] font-bold text-[#c2232f] transition-colors hover:bg-[#ffe3e5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#e23744]/30 bg-[#fff4f4] px-3 py-1.5 text-xs font-bold text-[#c2232f] transition-colors hover:bg-[#ffe3e5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
                 >
                   Menu
-                  <ArrowRightIcon className="h-3 w-3" />
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <button
                 type="button"
                 onClick={() => onSend(`Show menu for ${restaurant.id}`)}
                 disabled={busy}
-                className="mt-1.5 text-[11px] font-bold text-[#c2232f] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] disabled:cursor-wait disabled:opacity-60"
+                className="mt-2 inline-flex min-h-8 items-center text-xs font-bold text-[#c2232f] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] disabled:cursor-wait disabled:opacity-60"
               >
                 Ask Genie for this menu
               </button>
@@ -1112,13 +1114,13 @@ function RestaurantListEventCard({
         })}
       </ul>
       {data.results.length > shown.length ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-[#7d6a6a]">
+        <p className="mt-2 text-xs leading-relaxed text-[#7d6a6a]">
           Showing top {shown.length} of {data.results.length} returned results here — browse the
           full list on the Home page.
         </p>
       ) : null}
       {data.note ? (
-        <p className="mt-1.5 break-words text-[11px] leading-relaxed text-[#7d6a6a]">
+        <p className="mt-1.5 break-words text-xs leading-relaxed text-[#7d6a6a]">
           {data.note}
         </p>
       ) : null}
@@ -1140,8 +1142,8 @@ function MenuEventCard({
   const restaurant = data.restaurant;
   if (!restaurant && data.dishes.length === 0) {
     return (
-      <EventShell icon={<UtensilsIcon className="h-3 w-3" />} label="Menu">
-        <p className="text-xs text-[#7d6a6a]">Menu details aren&apos;t available.</p>
+      <EventShell icon={<UtensilsIcon className="h-3.5 w-3.5" />} label="Menu">
+        <p className="text-[13px] text-[#7d6a6a]">Menu details aren&apos;t available.</p>
       </EventShell>
     );
   }
@@ -1150,20 +1152,20 @@ function MenuEventCard({
   const addableDish = data.dishes.find((dish) => dish.safe_for_user !== false && dish.id);
 
   return (
-    <EventShell icon={<UtensilsIcon className="h-3 w-3" />} label="Menu">
+    <EventShell icon={<UtensilsIcon className="h-3.5 w-3.5" />} label="Menu">
       {restaurant ? (
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="break-words text-sm font-bold text-[#1c1c1c]">
+            <p className="break-words text-[15px] font-bold text-[#1c1c1c]">
               {restaurant.name}
             </p>
-            <p className="text-[11px] text-[#7d6a6a]">
+            <p className="text-xs text-[#7d6a6a]">
               {restaurant.cuisine} · {restaurant.city} · {restaurant.id}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold ${
+              className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                 restaurant.is_open
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                   : "border-rose-200 bg-rose-50 text-rose-800"
@@ -1176,14 +1178,14 @@ function MenuEventCard({
         </div>
       ) : null}
 
-      <p className="mt-1 text-[11px] leading-relaxed text-[#7d6a6a]">
+      <p className="mt-1 text-xs leading-relaxed text-[#7d6a6a]">
         {data.count ?? data.dishes.length} dishes · {data.safe_count ?? "—"} fit your diet and
         allergen profile. Actual dataset prices — no invented fees or taxes.
       </p>
 
       {restaurant && !restaurant.is_open ? (
-        <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] leading-relaxed text-rose-800">
-          <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <p className="mt-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs leading-relaxed text-rose-800">
+          <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             This restaurant is marked closed in the dataset, so dishes cannot be added to a
             cart.
@@ -1192,9 +1194,9 @@ function MenuEventCard({
       ) : null}
 
       {data.dishes.length === 0 ? (
-        <p className="mt-2 text-xs text-[#7d6a6a]">No dishes matched the menu filters.</p>
+        <p className="mt-2 text-[13px] text-[#7d6a6a]">No dishes matched the menu filters.</p>
       ) : (
-        <ul className="cg-scroll mt-2 max-h-80 space-y-2 overflow-y-auto pr-1">
+        <ul className="cg-scroll mt-2.5 max-h-80 space-y-2.5 overflow-y-auto pr-1">
           {data.dishes.map((dish) => (
             <GenieMenuDishRow
               key={dish.id || dish.name}
@@ -1207,14 +1209,14 @@ function MenuEventCard({
       )}
 
       {restaurant ? (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
           <Link
             href={`/restaurant/${restaurant.id}`}
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-full border border-[#e23744]/30 bg-[#fff4f4] px-3 py-1.5 text-[11px] font-bold text-[#c2232f] transition-colors hover:bg-[#ffe3e5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+            className="inline-flex items-center gap-1 rounded-full border border-[#e23744]/30 bg-[#fff4f4] px-3.5 py-2 text-xs font-bold text-[#c2232f] transition-colors hover:bg-[#ffe3e5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
           >
             Open full menu
-            <ArrowRightIcon className="h-3 w-3" />
+            <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
           <button
             type="button"
@@ -1222,7 +1224,7 @@ function MenuEventCard({
               if (addableDish) onSend(`add ${addableDish.id} to cart`);
             }}
             disabled={busy || closed || !addableDish}
-            className="cg-btn-ghost px-2.5 py-1.5 text-[11px] underline-offset-2 hover:underline"
+            className="cg-btn-ghost px-3.5 py-2 text-[13px] underline-offset-2 hover:underline"
           >
             Ask Genie to add by chat
           </button>
@@ -1268,45 +1270,45 @@ function GenieMenuDishRow({
   }
 
   return (
-    <li className="rounded-xl border border-[#f1e1e1] bg-white p-2.5">
-      <div className="flex items-start justify-between gap-2">
+    <li className="rounded-xl border border-[#f1e1e1] bg-white p-3">
+      <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <VegMark vegType={dish.veg_type} className="h-3.5 w-3.5" />
-            <p className="min-w-0 break-words text-xs font-bold text-[#1c1c1c]">
+            <VegMark vegType={dish.veg_type} className="h-4 w-4" />
+            <p className="min-w-0 break-words text-[13px] font-bold text-[#1c1c1c]">
               {dish.name}
             </p>
             {dish.jain_friendly ? (
-              <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                 Jain
               </span>
             ) : null}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6e5b5b]">
-            <span className="font-mono text-[10px] text-[#a39292]">{dish.id}</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6e5b5b]">
+            <span className="font-mono text-[11px] text-[#a39292]">{dish.id}</span>
             <span className="font-bold tabular-nums text-[#1c1c1c]">
               {formatRupees(dish.price)}
             </span>
             <SpiceMeter level={dish.spice_level} compact />
             {eta ? (
               <span className="inline-flex items-center gap-1 text-[#7d6a6a]">
-                <ClockIcon className="h-3 w-3" />
+                <ClockIcon className="h-3.5 w-3.5" />
                 {eta}
               </span>
             ) : null}
           </div>
           {infoUnknown ? (
-            <p className="mt-1 flex items-start gap-1 text-[11px] leading-snug text-amber-800">
-              <AlertTriangleIcon className="mt-px h-3 w-3 shrink-0" />
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-snug text-amber-800">
+              <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>No declared allergens — UNKNOWN, not allergen-free.</span>
             </p>
           ) : (
-            <p className="mt-1 text-[11px] leading-snug text-[#7d6a6a]">
+            <p className="mt-1.5 text-xs leading-snug text-[#7d6a6a]">
               Declared allergens: {formatAllergens(dish.allergens)}
             </p>
           )}
           {safety.tone === "danger" ? (
-            <p className="mt-1 break-words text-[11px] font-semibold leading-snug text-rose-700">
+            <p className="mt-1 break-words text-xs font-semibold leading-snug text-rose-700">
               {safety.label}: {safety.detail}
             </p>
           ) : null}
@@ -1322,7 +1324,7 @@ function GenieMenuDishRow({
                 ? safety.detail
                 : `Add ${dish.name} to your cart`
           }
-          className={`shrink-0 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#f7ebeb] disabled:text-[#a39292] ${
+          className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#f7ebeb] disabled:text-[#a39292] ${
             added
               ? "bg-emerald-600 text-white"
               : "bg-[#1c1c1c] text-white hover:bg-[#332828]"
@@ -1353,13 +1355,13 @@ function CartEventCard({
   onClose: () => void;
 }) {
   return (
-    <EventShell icon={<CartIcon className="h-3 w-3" />} label="Cart">
+    <EventShell icon={<CartIcon className="h-3.5 w-3.5" />} label="Cart">
       {cart.items.length === 0 ? (
-        <p className="text-xs text-[#7d6a6a]">Your cart is empty.</p>
+        <p className="text-[13px] text-[#7d6a6a]">Your cart is empty.</p>
       ) : (
         <>
           {cart.restaurant ? (
-            <p className="break-words text-xs font-bold text-[#1c1c1c]">
+            <p className="break-words text-[13px] font-bold text-[#1c1c1c]">
               {cart.restaurant.name}
               <span className="font-normal text-[#7d6a6a]">
                 {" "}
@@ -1367,14 +1369,14 @@ function CartEventCard({
               </span>
             </p>
           ) : null}
-          <ul className="mt-1.5 space-y-1.5">
+          <ul className="mt-2 space-y-2">
             {cart.items.map((item, index) => {
               const infoUnknown =
                 item.allergens.length === 0 || item.allergen_info_status === "unknown";
               return (
                 <li
                   key={`${item.dish_id || item.name}-${index}`}
-                  className="flex items-start justify-between gap-2 text-xs"
+                  className="flex items-start justify-between gap-2 text-[13px]"
                 >
                   <span className="min-w-0">
                     <span className="break-words font-semibold text-[#2d2424]">
@@ -1386,7 +1388,7 @@ function CartEventCard({
                       </span>
                     ) : null}
                     {infoUnknown ? (
-                      <span className="block text-[10px] leading-snug text-amber-800">
+                      <span className="block text-[11px] leading-snug text-amber-800">
                         Allergen info unknown — not allergen-free
                       </span>
                     ) : null}
@@ -1399,46 +1401,46 @@ function CartEventCard({
             })}
           </ul>
           {cart.warnings.length > 0 ? (
-            <div className="mt-1.5 space-y-1">
+            <div className="mt-2 space-y-1.5">
               {cart.warnings.map((warning, index) => (
                 <p
                   key={`${index}-${warning}`}
-                  className="flex items-start gap-1 text-[11px] leading-snug text-amber-800"
+                  className="flex items-start gap-1.5 text-xs leading-snug text-amber-800"
                 >
-                  <AlertTriangleIcon className="mt-px h-3 w-3 shrink-0" />
+                  <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span className="break-words">{warning}</span>
                 </p>
               ))}
             </div>
           ) : null}
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#f1e1e1] pt-2 text-xs">
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#f1e1e1] pt-2.5 text-[13px]">
             <span className="text-[#7d6a6a]">
               Total · {cart.item_count} {cart.item_count === 1 ? "item" : "items"}
             </span>
-            <span className="font-display text-base font-extrabold tabular-nums text-[#1c1c1c]">
+            <span className="font-display text-lg font-extrabold tabular-nums text-[#1c1c1c]">
               {formatRupees(cart.pricing.total)}
             </span>
           </div>
-          <div className="mt-2">
+          <div className="mt-2.5">
             <BudgetMeter budget={cart.budget} total={cart.pricing.total} compact />
           </div>
         </>
       )}
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={onShowCart}
-          className="inline-flex items-center gap-1 rounded-full border border-[#eddada] bg-white px-3 py-1.5 text-[11px] font-bold text-[#2d2424] transition-colors hover:border-[#e23744]/50 hover:bg-[#fff7f7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#eddada] bg-white px-3.5 py-2 text-xs font-bold text-[#2d2424] transition-colors hover:border-[#e23744]/50 hover:bg-[#fff7f7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
         >
           Open cart
         </button>
         <Link
           href="/checkout"
           onClick={onClose}
-          className="inline-flex items-center gap-1 rounded-full bg-[#e23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#c2232f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#e23744] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#c2232f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2"
         >
           Checkout
-          <ArrowRightIcon className="h-3 w-3" />
+          <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
     </EventShell>
@@ -1473,33 +1475,33 @@ function PreviewEventCard({
 
   return (
     <EventShell
-      icon={<ReceiptIcon className="h-3 w-3" />}
+      icon={<ReceiptIcon className="h-3.5 w-3.5" />}
       label="Order preview"
       tone="amber"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[#1c1c1c]">Review &amp; confirm</p>
+          <p className="text-[15px] font-bold text-[#1c1c1c]">Review &amp; confirm</p>
           {preview.restaurant ? (
-            <p className="text-[11px] text-[#7d6a6a]">
+            <p className="text-xs text-[#7d6a6a]">
               {preview.restaurant.name} · {preview.restaurant.cuisine},{" "}
               {preview.restaurant.city}
             </p>
           ) : null}
         </div>
-        <span className="rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-amber-900">
+        <span className="rounded-full border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900">
           Awaiting your confirmation
         </span>
       </div>
 
-      <ul className="mt-2 space-y-1.5 border-t border-amber-200/70 pt-2">
+      <ul className="mt-2.5 space-y-2 border-t border-amber-200/70 pt-2.5">
         {preview.items.map((item, index) => {
           const infoUnknown =
             item.allergens.length === 0 || item.allergen_info_status === "unknown";
           return (
             <li
               key={`${item.dish_id || item.name}-${index}`}
-              className="flex items-start justify-between gap-2 text-xs"
+              className="flex items-start justify-between gap-2 text-[13px]"
             >
               <span className="min-w-0">
                 <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -1508,11 +1510,11 @@ function PreviewEventCard({
                     {item.name}
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[11px] text-[#7d6a6a]">
+                <span className="mt-0.5 block text-xs text-[#7d6a6a]">
                   {item.quantity} × {formatRupees(item.unit_price)}
                 </span>
                 {infoUnknown ? (
-                  <span className="block text-[10px] leading-snug text-amber-800">
+                  <span className="block text-[11px] leading-snug text-amber-800">
                     Allergen info unknown — not allergen-free
                   </span>
                 ) : null}
@@ -1525,7 +1527,7 @@ function PreviewEventCard({
         })}
       </ul>
 
-      <dl className="mt-2 space-y-1 border-t border-amber-200/70 pt-2 text-xs">
+      <dl className="mt-2.5 space-y-1.5 border-t border-amber-200/70 pt-2.5 text-[13px]">
         <div className="flex justify-between gap-2">
           <dt className="text-[#7d6a6a]">Subtotal</dt>
           <dd className="tabular-nums text-[#5c4b4b]">
@@ -1536,14 +1538,14 @@ function PreviewEventCard({
           <dt className="font-bold text-[#1c1c1c]">
             Total <span className="font-normal text-[#7d6a6a]">(sum of item prices)</span>
           </dt>
-          <dd className="font-display text-base font-extrabold tabular-nums text-[#1c1c1c]">
+          <dd className="font-display text-lg font-extrabold tabular-nums text-[#1c1c1c]">
             {formatRupees(total)}
           </dd>
         </div>
         {eta !== null ? (
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#6e5b5b]">
-            <dt className="flex items-center gap-1">
-              <ClockIcon className="h-3 w-3 text-[#e23744]" />
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6e5b5b]">
+            <dt className="flex items-center gap-1.5">
+              <ClockIcon className="h-3.5 w-3.5 text-[#e23744]" />
               Estimated arrival
             </dt>
             <dd className="text-right">
@@ -1555,20 +1557,20 @@ function PreviewEventCard({
           </div>
         ) : null}
         {expiresMinutes !== null ? (
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#7d6a6a]">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#7d6a6a]">
             <dt>Preview valid for</dt>
             <dd>about {expiresMinutes} min</dd>
           </div>
         ) : null}
       </dl>
 
-      <div className="mt-2">
+      <div className="mt-2.5">
         <BudgetMeter budget={preview.budget} total={total} compact />
       </div>
 
       {preview.requires_high_value_confirmation ? (
-        <div className="mt-2 flex items-start gap-1.5 rounded-xl border border-amber-300 bg-amber-100/70 px-2.5 py-2 text-[11px] leading-relaxed text-amber-900">
-          <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-100/70 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
+          <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             This total is above {formatRupees(preview.high_value_threshold)}. Placing it needs
             two explicit confirmations — we&apos;ll ask once more after your first confirm.
@@ -1576,18 +1578,18 @@ function PreviewEventCard({
         </div>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={() => void handleConfirm()}
           disabled={sent || busy}
-          className="cg-btn-primary px-3.5 py-2 text-xs"
+          className="cg-btn-primary px-4 py-2.5 text-[13px]"
         >
           {sent ? (
             "Confirmation sent"
           ) : (
             <>
-              <CheckIcon className="h-3.5 w-3.5" />
+              <CheckIcon className="h-4 w-4" />
               {preview.requires_high_value_confirmation
                 ? "Confirm order (step 1 of 2)"
                 : "Confirm order"}
@@ -1598,12 +1600,12 @@ function PreviewEventCard({
           type="button"
           onClick={onEdit}
           disabled={busy}
-          className="cg-btn-secondary px-3.5 py-2 text-xs"
+          className="cg-btn-secondary px-4 py-2.5 text-[13px]"
         >
           Edit in chat
         </button>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-[#7d6a6a]">
+      <p className="mt-2 text-xs leading-relaxed text-[#7d6a6a]">
         Nothing is ordered until you confirm. Type what to change in the chat box if you&apos;d
         like something different — or use Checkout for the full review page.
       </p>
@@ -1651,16 +1653,16 @@ function OrderEventCard({
 
   return (
     <EventShell
-      icon={<ReceiptIcon className="h-3 w-3" />}
+      icon={<ReceiptIcon className="h-3.5 w-3.5" />}
       label="Order update"
       tone="emerald"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-1.5 break-all font-mono text-xs font-bold text-[#2d2424]">
+          <p className="flex flex-wrap items-center gap-1.5 break-all font-mono text-[13px] font-bold text-[#2d2424]">
             {current.order_id}
             {liveActive ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff0f1] px-1.5 py-0.5 font-sans text-[9px] font-bold uppercase tracking-wide text-[#c2232f]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff0f1] px-2 py-0.5 font-sans text-[10px] font-bold uppercase tracking-wide text-[#c2232f]">
                 <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e23744] opacity-60" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#e23744]" />
@@ -1670,7 +1672,7 @@ function OrderEventCard({
             ) : null}
           </p>
           {current.restaurant ? (
-            <p className="text-[11px] text-[#7d6a6a]">
+            <p className="text-xs text-[#7d6a6a]">
               {current.restaurant.name}
               {current.restaurant.city ? ` · ${current.restaurant.city}` : ""}
             </p>
@@ -1683,10 +1685,10 @@ function OrderEventCard({
         <OrderTimeline order={current} />
       </div>
 
-      <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-white/80 px-2.5 py-2 text-[11px] ring-1 ring-inset ring-[#eedede]">
+      <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-white/80 px-3 py-2.5 text-xs ring-1 ring-inset ring-[#eedede]">
         <div>
           <p className="font-semibold uppercase tracking-wide text-[#a39292]">Total</p>
-          <p className="font-bold tabular-nums text-[#2d2424]">
+          <p className="text-[13px] font-bold tabular-nums text-[#2d2424]">
             {formatRupees(current.pricing.total)}
           </p>
         </div>
@@ -1694,13 +1696,13 @@ function OrderEventCard({
           <p className="font-semibold uppercase tracking-wide text-[#a39292]">
             Remaining ETA
           </p>
-          <p className="text-[#5c4b4b]">{remainingEta ?? "Not available"}</p>
+          <p className="text-[13px] text-[#5c4b4b]">{remainingEta ?? "Not available"}</p>
         </div>
       </div>
 
       {current.items.length > 0 ? (
-        <div className="mt-2.5 border-t border-emerald-200/70 pt-2.5">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#a39292]">
+        <div className="mt-3 border-t border-emerald-200/70 pt-3">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#a39292]">
             Items
           </p>
           <OrderItems items={current.items} />

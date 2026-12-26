@@ -350,7 +350,10 @@ class OrderView(BaseModel):
     eta: EtaView
     placed_at: datetime
     estimated_delivery_at: datetime
+    remaining_eta_minutes: int
     can_cancel: bool
+    cancelled_at: datetime | None = None
+    cancellation_reason: str | None = None
 
 
 class TrackOrderInput(BaseModel):

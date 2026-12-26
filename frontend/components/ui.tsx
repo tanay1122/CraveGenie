@@ -125,7 +125,7 @@ export function VegBadge({
   const label = vegTypeLabel(vegType);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4 ${style.wrap} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-4 ${style.wrap} ${className}`}
     >
       <span
         aria-hidden="true"
@@ -156,7 +156,7 @@ export function SpiceMeter({
     clamped === 0 ? "No heat" : clamped <= 2 ? "Mild" : clamped <= 4 ? "Medium" : "Hot";
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs text-[#7d6a6a]"
+      className="inline-flex items-center gap-1 text-[13px] text-[#7d6a6a]"
       aria-label={`Spice level ${clamped} out of 5, ${caption}`}
       title={`Spice level ${clamped}/5 — ${caption}`}
     >
@@ -164,14 +164,14 @@ export function SpiceMeter({
         {Array.from({ length: 5 }).map((_, index) => (
           <FlameIcon
             key={index}
-            className={`h-3 w-3 ${
+            className={`h-3.5 w-3.5 ${
               index < clamped ? "text-[#e23744]" : "text-[#eedede]"
             }`}
           />
         ))}
       </span>
       {compact ? null : (
-        <span className="whitespace-nowrap text-[11px] font-medium">{caption}</span>
+        <span className="whitespace-nowrap text-xs font-medium">{caption}</span>
       )}
     </span>
   );
@@ -187,7 +187,7 @@ export function RatingBadge({
   if (value === null) return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-1.5 py-0.5 text-xs font-bold text-white ${className}`}
+      className={`inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2 py-0.5 text-[13px] font-bold text-white ${className}`}
       title={`Rating ${value.toFixed(1)} out of 5`}
     >
       <StarIcon className="h-3 w-3" />
@@ -213,8 +213,8 @@ export function BudgetMeter({
         ? "border-[#3a2c2c] bg-[#281f1f] text-[#d9c8c8]"
         : "border-[#f0e0e0] bg-[#fff8f8] text-[#7d6a6a]";
     return (
-      <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs ${subtle}`}>
-        <WalletIcon className="h-4 w-4 shrink-0" />
+      <div className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-[13px] ${subtle}`}>
+        <WalletIcon className="h-[18px] w-[18px] shrink-0" />
         <span>No budget cap set on this profile.</span>
       </div>
     );
@@ -238,7 +238,7 @@ export function BudgetMeter({
 
   return (
     <div
-      className={`rounded-2xl border px-3 py-2.5 ${
+      className={`rounded-2xl border px-4 py-3 ${
         exceeded
           ? "border-rose-200 bg-rose-50"
           : tone === "dark"
@@ -247,7 +247,7 @@ export function BudgetMeter({
       }`}
     >
       <div
-        className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs ${
+        className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] ${
           tone === "dark" && !exceeded ? "text-[#e6d2d2]" : "text-[#2d2424]"
         }`}
       >
@@ -260,7 +260,7 @@ export function BudgetMeter({
         </span>
       </div>
       <div
-        className={`mt-2 h-1.5 w-full overflow-hidden rounded-full ${
+        className={`mt-2 h-2 w-full overflow-hidden rounded-full ${
           tone === "dark" && !exceeded ? "bg-white/10" : "bg-[#f0e0e0]"
         }`}
         role="progressbar"
@@ -276,7 +276,7 @@ export function BudgetMeter({
       </div>
       {!compact ? (
         <p
-          className={`mt-1.5 text-xs ${
+          className={`mt-2 text-[13px] ${
             exceeded
               ? "font-semibold text-rose-700"
               : tone === "dark"
@@ -309,12 +309,17 @@ export function SectionHeader({
   return (
     <div className={`flex flex-wrap items-end justify-between gap-x-4 gap-y-2 ${className}`}>
       <div className="min-w-0">
-        {eyebrow ? <p className="cg-eyebrow">{eyebrow}</p> : null}
-        <h2 className="mt-1 font-display text-[22px] font-extrabold leading-tight tracking-tight text-[#1c1c1c] sm:text-[26px]">
+        {eyebrow ? (
+          <p className="cg-eyebrow flex items-center gap-2">
+            <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-[#e23744]" />
+            {eyebrow}
+          </p>
+        ) : null}
+        <h2 className="mt-1.5 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#1c1c1c] sm:text-[32px]">
           {title}
         </h2>
         {subtitle ? (
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#7d6a6a]">{subtitle}</p>
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#7d6a6a]">{subtitle}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

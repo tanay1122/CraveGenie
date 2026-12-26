@@ -8,6 +8,7 @@ import {
   getErrorMessage,
   isAbort,
   isUnauthorizedError,
+  updateMe,
 } from "@/lib/api";
 import { formatRupees } from "@/lib/format";
 import type {
@@ -64,16 +65,16 @@ function ErrorNotice({
   return (
     <div
       role="alert"
-      className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800"
+      className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-[15px] text-rose-800"
     >
       <span className="flex min-w-0 items-start gap-2">
-        <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+        <AlertTriangleIcon className="mt-0.5 h-[18px] w-[18px] shrink-0" />
         <span className="min-w-0 break-words">{message}</span>
       </span>
       <button
         type="button"
         onClick={onRetry}
-        className="shrink-0 rounded-full border border-rose-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+        className="shrink-0 rounded-full border border-rose-200 bg-white px-4 py-2 text-[13px] font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
       >
         Try again
       </button>
@@ -93,29 +94,29 @@ function UnsupportedCityNotice({
   return (
     <div className="mt-4 rounded-3xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-amber-700 ring-1 ring-inset ring-amber-200">
-          <MapPinIcon className="h-5 w-5" />
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-amber-700 ring-1 ring-inset ring-amber-200">
+          <MapPinIcon className="h-6 w-6" />
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-extrabold tracking-tight text-[#1c1c1c]">
+          <h3 className="font-display text-xl font-extrabold tracking-tight text-[#1c1c1c]">
             We don&apos;t have value picks for {city || "that city"} yet
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-amber-900">
+          <p className="mt-1.5 text-[15px] leading-relaxed text-amber-900">
             Menus are only available in the cities covered by the dataset. We won&apos;t
             invent restaurants or discounts to fill the gap.
           </p>
           {supportedCities.length > 0 ? (
-            <div className="mt-3">
+            <div className="mt-4">
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-amber-800">
                 Switch to a supported city
               </p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {supportedCities.map((supported) => (
                   <button
                     key={supported}
                     type="button"
                     onClick={() => onPick(supported)}
-                    className="rounded-full border border-amber-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-[#2d2424] transition-colors hover:border-[#e23744] hover:bg-[#fff4f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+                    className="min-h-10 rounded-full border border-amber-300 bg-white px-4 py-2 text-[15px] font-semibold text-[#2d2424] transition-colors hover:border-[#e23744] hover:bg-[#fff4f4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
                   >
                     {supported}
                   </button>
@@ -137,8 +138,41 @@ export default function OffersPage() {
     setSelectedCity,
     openGenie,
     handleUnauthorized,
+    updateProfileState,
+    pushToast,
   } = useApp();
   const activeCity = (selectedCity || profile?.city || "").trim();
+
+  const [citySwitchPending, setCitySwitchPending] = useState(false);
+
+  // Picking a supported city in the notice is an explicit city change. If the profile
+  // city is outside the dataset and no coordinates are saved, save the chosen city so
+  // the server can resolve a city-centre ETA fallback instead of returning 422.
+  async function switchToSupportedCity(nextCity: string) {
+    if (!nextCity || citySwitchPending) return;
+    const knownCities = meta?.cities ?? [];
+    const profileCity = (profile?.city ?? "").trim();
+    const profileCitySupported = knownCities.some(
+      (city) => city.toLowerCase() === profileCity.toLowerCase(),
+    );
+    const hasCoordinates = profile?.lat !== null && profile?.lat !== undefined && profile?.lng !== null && profile?.lng !== undefined;
+    setCitySwitchPending(true);
+    try {
+      if (profile && !profileCitySupported && !hasCoordinates) {
+        const updated = await updateMe({ city: nextCity });
+        updateProfileState(updated);
+      }
+      setSelectedCity(nextCity);
+    } catch (err) {
+      if (isUnauthorizedError(err)) {
+        handleUnauthorized();
+        return;
+      }
+      pushToast(getErrorMessage(err), "error");
+    } finally {
+      setCitySwitchPending(false);
+    }
+  }
 
   const [restaurantsReload, setRestaurantsReload] = useState(0);
   const restaurantsKey = JSON.stringify([activeCity, restaurantsReload]);
@@ -268,21 +302,24 @@ export default function OffersPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 py-5 sm:space-y-14 sm:px-6 sm:py-8 lg:px-8">
+    <div className="cg-container space-y-10 py-4 sm:space-y-14 sm:py-7">
       {/* Header */}
-      <section className="cg-card overflow-hidden">
-        <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-10">
+      <section className="cg-hero-grid relative overflow-hidden rounded-[26px] border border-[#f7dede] bg-[#fff1ee] sm:rounded-[32px]">
+        <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-10 lg:p-10">
           <div>
-            <p className="cg-eyebrow">Offers &amp; value</p>
-            <h1 className="mt-2 font-display text-[30px] font-extrabold leading-[1.08] tracking-tight text-[#1c1c1c] sm:text-[40px]">
+            <p className="cg-eyebrow flex items-center gap-2">
+              <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-[#e23744]" />
+              Offers &amp; value
+            </p>
+            <h1 className="mt-3 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight text-[#1c1c1c] sm:text-[48px] lg:text-[54px]">
               Honest value. No invented discounts.
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#6e5b5b] sm:text-base">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#6e5b5b] sm:text-base">
               CraveGenie doesn&apos;t run promo codes or make up percentage-off banners.
               Instead, we show you real budget-friendly restaurants and dishes from the
               dataset, with every price taken exactly as listed.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
@@ -290,29 +327,29 @@ export default function OffersPage() {
                     "Find me a value pick under my budget that fits my diet and allergens",
                   )
                 }
-                className="cg-btn-primary px-5 py-3"
+                className="cg-btn-primary min-h-12 px-6 py-3 text-base"
               >
-                <SparklesIcon className="h-4 w-4" />
+                <SparklesIcon className="h-5 w-5" />
                 Ask the Genie for a value pick
               </button>
-              <Link href="/" className="cg-btn-secondary px-5 py-3">
+              <Link href="/" className="cg-btn-secondary min-h-12 px-6 py-3 text-base">
                 Browse all restaurants
-                <ArrowRightIcon className="h-4 w-4" />
+                <ArrowRightIcon className="h-[18px] w-[18px]" />
               </Link>
             </div>
           </div>
 
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3.5 sm:grid-cols-2">
             {pillars.map((pillar) => (
               <li
                 key={pillar.title}
-                className="rounded-2xl border border-[#f1e1e1] bg-[#fff8f8] p-4"
+                className="rounded-2xl border border-[#f1e1e1] bg-white p-5 shadow-[0_16px_34px_-28px_rgba(128,24,36,0.5)]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#e23744] ring-1 ring-inset ring-[#f1e1e1]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff0f1] text-[#e23744] ring-1 ring-inset ring-[#f7d5d8]">
                   {pillar.icon}
                 </span>
-                <p className="mt-2.5 text-sm font-bold text-[#1c1c1c]">{pillar.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-[#7d6a6a]">{pillar.body}</p>
+                <p className="mt-3 text-base font-bold text-[#1c1c1c]">{pillar.title}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#7d6a6a]">{pillar.body}</p>
               </li>
             ))}
           </ul>
@@ -324,10 +361,10 @@ export default function OffersPage() {
           <UnsupportedCityNotice
             city={activeCity}
             supportedCities={supportedCities}
-            onPick={(nextCity) => setSelectedCity(nextCity)}
+            onPick={(nextCity) => void switchToSupportedCity(nextCity)}
           />
-          <p className="mt-4 flex items-start gap-2 rounded-2xl border border-[#f1e1e1] bg-white px-4 py-3 text-xs leading-relaxed text-[#7d6a6a]">
-            <SparklesIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#e23744]" />
+          <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#f1e1e1] bg-white px-4 py-3.5 text-[13px] leading-relaxed text-[#7d6a6a]">
+            <SparklesIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#e23744]" />
             <span>
               You can still ask the Genie about supported cities or browse cuisines on the
               home page. Nothing is fabricated for cities outside the dataset.
@@ -358,27 +395,27 @@ export default function OffersPage() {
               <UnsupportedCityNotice
                 city={activeCity}
                 supportedCities={supportedCities}
-                onPick={(nextCity) => setSelectedCity(nextCity)}
+                onPick={(nextCity) => void switchToSupportedCity(nextCity)}
               />
             ) : valueRestaurants.length === 0 ? (
-              <div className="mt-4 flex flex-col items-center rounded-3xl border border-dashed border-[#e6d2d2] bg-white px-5 py-10 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
-                  <StoreIcon className="h-6 w-6" />
+              <div className="mt-4 flex flex-col items-center rounded-3xl border border-dashed border-[#e6d2d2] bg-white px-5 py-12 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
+                  <StoreIcon className="h-7 w-7" />
                 </span>
-                <h3 className="mt-4 font-display text-xl font-extrabold tracking-tight text-[#1c1c1c]">
+                <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#1c1c1c]">
                   No price-band-1 restaurants here right now
                 </h3>
-                <p className="mt-1 max-w-md text-sm leading-relaxed text-[#7d6a6a]">
+                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#7d6a6a]">
                   None of the open restaurants in {activeCity || "this city"} are marked with
                   price band 1 in the dataset. You can still browse every open restaurant
                   and sort by price band on the home page.
                 </p>
-                <Link href="/" className="cg-btn-primary mt-5">
+                <Link href="/" className="cg-btn-primary mt-6">
                   Browse restaurants
                 </Link>
               </div>
             ) : (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                 {valueRestaurants.map((restaurant) => (
                   <RestaurantCard
                     key={restaurant.id || restaurant.name}
@@ -396,9 +433,9 @@ export default function OffersPage() {
               title="Dishes under ₹200"
               subtitle="Recommended dishes that fit your saved diet and declared allergens, each priced at ₹200 or less in the dataset."
               action={
-                <Link href="/" className="cg-btn-ghost text-sm">
+                <Link href="/" className="cg-btn-ghost">
                   Browse menus
-                  <ArrowRightIcon className="h-4 w-4" />
+                  <ArrowRightIcon className="h-[18px] w-[18px]" />
                 </Link>
               }
             />
@@ -414,19 +451,19 @@ export default function OffersPage() {
             ) : dishesLoading ? (
               <CardGridSkeleton />
             ) : dishesData?.city_supported === false ? (
-              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-relaxed text-amber-900">
+              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-[15px] leading-relaxed text-amber-900">
                 Value dishes are only available in cities covered by the dataset. Switch to
                 a supported city above to see them.
               </p>
             ) : valueDishes.length === 0 ? (
-              <div className="mt-4 flex flex-col items-center rounded-3xl border border-dashed border-[#e6d2d2] bg-white px-5 py-10 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
-                  <UtensilsIcon className="h-6 w-6" />
+              <div className="mt-4 flex flex-col items-center rounded-3xl border border-dashed border-[#e6d2d2] bg-white px-5 py-12 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
+                  <UtensilsIcon className="h-7 w-7" />
                 </span>
-                <h3 className="mt-4 font-display text-xl font-extrabold tracking-tight text-[#1c1c1c]">
+                <h3 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#1c1c1c]">
                   No dishes under ₹200 matched your profile
                 </h3>
-                <p className="mt-1 max-w-md text-sm leading-relaxed text-[#7d6a6a]">
+                <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#7d6a6a]">
                   Nothing in {activeCity || "this city"} under ₹200 fits your saved diet and
                   allergens right now. Review your settings in{" "}
                   <Link
@@ -437,12 +474,12 @@ export default function OffersPage() {
                   </Link>{" "}
                   or browse a restaurant menu for other prices.
                 </p>
-                <Link href="/" className="cg-btn-primary mt-5">
+                <Link href="/" className="cg-btn-primary mt-6">
                   Browse restaurants
                 </Link>
               </div>
             ) : (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {valueDishes.map((dish) => (
                   <DishCard key={dish.id} dish={dish} />
                 ))}
@@ -453,40 +490,40 @@ export default function OffersPage() {
       )}
 
       {/* Genie CTA */}
-      <section className="cg-card flex flex-col items-start justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
-        <div className="flex items-start gap-3.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
-            <SparklesIcon className="h-6 w-6" />
+      <section className="flex flex-col items-start justify-between gap-6 rounded-[26px] border border-[#f7dede] bg-[#fff5f2] p-6 sm:flex-row sm:items-center sm:rounded-[32px] sm:p-8">
+        <div className="flex items-start gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-[#e23744] shadow-[0_16px_30px_-22px_rgba(128,24,36,0.55)] ring-1 ring-inset ring-[#f7d5d8]">
+            <SparklesIcon className="h-7 w-7" />
           </span>
           <div>
-            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#1c1c1c] sm:text-2xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#1c1c1c] sm:text-[28px]">
               Let the Genie hunt for value
             </h2>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#7d6a6a]">
+            <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-[#7d6a6a]">
               Tell it your budget and craving in plain language. It searches real menus,
               applies your diet and allergen safety rules, and only orders after you confirm.
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2.5">
+        <div className="flex shrink-0 flex-wrap gap-3">
           <button
             type="button"
             onClick={() =>
               openGenie("Show me a budget-friendly meal under ₹400 that fits my profile")
             }
-            className="cg-btn-primary"
+            className="cg-btn-primary min-h-12 px-6 text-base"
           >
-            <SparklesIcon className="h-4 w-4" />
+            <SparklesIcon className="h-5 w-5" />
             Ask the Genie
           </button>
-          <Link href="/profile" className="cg-btn-secondary">
+          <Link href="/profile" className="cg-btn-secondary min-h-12 px-6 text-base">
             Set your budget
           </Link>
         </div>
       </section>
 
-      <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-        <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+      <p className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13px] leading-relaxed text-amber-900">
+        <CheckCircleIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-amber-700" />
         <span>
           There are no promo codes, coupon fields or hidden charges in CraveGenie because
           the dataset provides none. Ratings, price bands and prices are shown as provided;

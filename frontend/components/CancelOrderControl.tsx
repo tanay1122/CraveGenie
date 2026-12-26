@@ -47,9 +47,9 @@ export default function CancelOrderControl({
             setError(null);
             setPhase("confirm");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-rose-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
         >
-          <XCircleIcon className="h-3.5 w-3.5" />
+          <XCircleIcon className="h-4 w-4" />
           Cancel order
         </button>
       </div>
@@ -60,22 +60,22 @@ export default function CancelOrderControl({
     <div
       role="group"
       aria-label="Confirm order cancellation"
-      className="w-full rounded-xl border border-rose-200 bg-rose-50/70 p-3"
+      className="w-full rounded-2xl border border-rose-200 bg-rose-50/70 p-4"
     >
-      <p className="text-sm font-semibold text-rose-900">
+      <p className="text-base font-semibold text-rose-900">
         Cancel order{" "}
-        <span className="break-all font-mono text-xs font-medium">
+        <span className="break-all font-mono text-[13px] font-medium">
           {orderId}
         </span>
         ?
       </p>
-      <p className="mt-0.5 text-xs text-rose-800/80">
+      <p className="mt-1 text-[13px] leading-relaxed text-rose-800/80">
         This can&apos;t be undone. Cancellation is only possible before the order
         is out for delivery.
       </p>
       <label
         htmlFor={reasonId}
-        className="mt-2.5 block text-xs font-semibold text-rose-900"
+        className="mt-3 block text-[13px] font-semibold text-rose-900"
       >
         Reason <span className="font-normal text-rose-700">(optional)</span>
       </label>
@@ -87,19 +87,19 @@ export default function CancelOrderControl({
         maxLength={200}
         placeholder="e.g. Ordered by mistake"
         disabled={phase === "submitting"}
-        className="mt-1 w-full rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200 disabled:opacity-60"
+        className="mt-1.5 w-full rounded-xl border border-rose-200 bg-white px-3.5 py-3 text-base text-slate-800 placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200 disabled:opacity-60"
       />
       {error ? (
-        <p role="alert" className="mt-2 text-xs font-medium text-rose-800">
+        <p role="alert" className="mt-2 text-[13px] font-medium text-rose-800">
           {error}
         </p>
       ) : null}
-      <div className="mt-2.5 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={submitCancel}
           disabled={phase === "submitting"}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {phase === "submitting" ? "Cancelling…" : "Yes, cancel order"}
         </button>
@@ -110,7 +110,7 @@ export default function CancelOrderControl({
             setError(null);
           }}
           disabled={phase === "submitting"}
-          className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-10 items-center rounded-full border border-stone-300 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Keep order
         </button>

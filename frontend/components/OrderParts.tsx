@@ -34,9 +34,9 @@ export function OrderStatusBadge({ status }: { status: string }) {
   const style = STATUS_STYLES[key] ?? STATUS_STYLES.UNKNOWN;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold leading-4 ${style}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold leading-4 ${style}`}
     >
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current opacity-80" />
       {statusLabel(status)}
     </span>
   );
@@ -45,7 +45,7 @@ export function OrderStatusBadge({ status }: { status: string }) {
 export function OrderItems({ items }: { items: CartItemView[] }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs text-slate-500">
+      <p className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-[13px] text-slate-500">
         Item details aren&apos;t available for this order.
       </p>
     );
@@ -58,7 +58,7 @@ export function OrderItems({ items }: { items: CartItemView[] }) {
         return (
           <li
             key={`${item.dish_id || item.name}-${index}`}
-            className="flex items-start justify-between gap-3 text-sm"
+            className="flex items-start justify-between gap-3 text-[15px]"
           >
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -67,20 +67,20 @@ export function OrderItems({ items }: { items: CartItemView[] }) {
                   {item.name || "Unnamed dish"}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 {item.quantity} &times; {formatRupees(item.unit_price)}
               </p>
               {infoUnknown ? (
-                <p className="mt-0.5 text-[11px] leading-snug text-amber-800">
+                <p className="mt-1 text-xs leading-snug text-amber-800">
                   Allergen info unknown — not allergen-free
                 </p>
               ) : (
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                <p className="mt-1 text-xs leading-snug text-slate-500">
                   Declared allergens: {formatAllergens(item.allergens)}
                 </p>
               )}
             </div>
-            <span className="shrink-0 text-sm font-bold tabular-nums text-slate-900">
+            <span className="shrink-0 text-[15px] font-bold tabular-nums text-slate-900">
               {formatRupees(item.line_total)}
             </span>
           </li>
@@ -95,23 +95,23 @@ export function OrderTimeline({ order }: { order: OrderView }) {
 
   if (isCancelledStatus(normalizedStatus)) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-3">
-        <p className="flex items-center gap-2 text-sm font-bold text-rose-900">
-          <XCircleIcon className="h-4 w-4" />
+      <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3.5">
+        <p className="flex items-center gap-2 text-[15px] font-bold text-rose-900">
+          <XCircleIcon className="h-[18px] w-[18px]" />
           Order cancelled
         </p>
         {order.cancelled_at ? (
-          <p className="mt-1 text-xs text-rose-800">
+          <p className="mt-1.5 text-[13px] text-rose-800">
             Cancelled on {formatDateTime(order.cancelled_at)}
           </p>
         ) : null}
         {order.cancellation_reason ? (
-          <p className="mt-1 break-words text-xs text-rose-800">
+          <p className="mt-1 break-words text-[13px] text-rose-800">
             Reason: {order.cancellation_reason}
           </p>
         ) : null}
         {order.history.length > 0 ? (
-          <ul className="mt-2.5 space-y-1 border-t border-rose-200/70 pt-2 text-[11px] text-rose-800/90">
+          <ul className="mt-3 space-y-1 border-t border-rose-200/70 pt-2.5 text-xs text-rose-800/90">
             {order.history.map((entry, index) => (
               <li key={`${entry.status}-${index}`} className="flex justify-between gap-2">
                 <span className="font-semibold">{statusLabel(entry.status)}</span>
@@ -179,7 +179,7 @@ export function OrderTimeline({ order }: { order: OrderView }) {
                 }`}
               />
               <span
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                   isDone
                     ? "bg-emerald-500 text-white"
                     : isCurrent
@@ -200,7 +200,7 @@ export function OrderTimeline({ order }: { order: OrderView }) {
               />
             </div>
             <p
-              className={`mt-1.5 px-0.5 text-center text-[10px] font-semibold leading-tight ${
+              className={`mt-2 px-0.5 text-center text-[11px] font-semibold leading-tight ${
                 isCurrent
                   ? "text-orange-700"
                   : reached
@@ -210,7 +210,7 @@ export function OrderTimeline({ order }: { order: OrderView }) {
             >
               {STEP_LABELS[step]}
             </p>
-            <p className="mt-0.5 min-h-[13px] px-0.5 text-center text-[9px] leading-tight text-slate-400">
+            <p className="mt-0.5 min-h-[14px] px-0.5 text-center text-[10px] leading-tight text-slate-400">
               {stamp ? formatShortTimestamp(stamp) : ""}
             </p>
           </li>

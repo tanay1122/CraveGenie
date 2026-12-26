@@ -257,13 +257,18 @@ def _order_eta(order: Order) -> EtaView:
     )
 
 
-async def _order_view(session: AsyncSession, order: Order) -> OrderView:
+async def _order_view(session: AsyncSession, order: Order, now: datetime) -> OrderView:
     restaurant = await session.get(Restaurant, order.restaurant_id)
     if restaurant is None:
         raise AppError("RESTAURANT_NOT_FOUND", "Order restaurant not found.")
     items = list(
         (await session.execute(select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id))).scalars().all()
     )
+    est = as_utc(order.estimated_delivery_at)
+    if order.status in TERMINAL:
+        remaining = 0
+    else:
+        remaining = max(0, int(math.ceil((est - now).total_seconds() / 60.0)))
     return OrderView(
         order_id=order.order_number,
         status=order.status,
@@ -272,8 +277,11 @@ async def _order_view(session: AsyncSession, order: Order) -> OrderView:
         pricing=PricingView(subtotal=order.subtotal, total=order.total),
         eta=_order_eta(order),
         placed_at=as_utc(order.placed_at),
-        estimated_delivery_at=as_utc(order.estimated_delivery_at),
+        estimated_delivery_at=est,
+        remaining_eta_minutes=remaining,
         can_cancel=order.status in CANCELLABLE,
+        cancelled_at=as_utc(order.cancelled_at),
+        cancellation_reason=order.cancellation_reason,
     )
 
 
@@ -419,7 +427,7 @@ async def place_order(
     cart.version += 1
     cart.updated_at = now
     await session.commit()
-    return await _order_view(session, order)
+    return await _order_view(session, order, now)
 
 
 async def _apply_lifecycle(session: AsyncSession, order: Order, settings: Settings, now: datetime) -> bool:
@@ -569,6 +577,6 @@ async def list_orders(session: AsyncSession, user: User, settings: Settings, now
     for order in orders:
         if order.status not in TERMINAL:
             await _apply_lifecycle(session, order, settings, now)
-        views.append(await _order_view(session, order))
+        views.append(await _order_view(session, order, now))
     await session.commit()
     return views

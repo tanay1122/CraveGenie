@@ -15,6 +15,7 @@ import json
 import pytest
 from sqlalchemy import update
 
+from app.api import orders as orders_api
 from app.models import Restaurant
 from tests.conftest import TestEnv, make_env
 
@@ -244,6 +245,40 @@ async def test_order_stream_timeout_ownership_and_terminal_cancel(seeded_db):
         assert [n for n, _ in frames2] == ["order", "done"]
         assert frames2[0][1]["status"] == "CANCELLED"
         assert frames2[0][1]["can_cancel"] is False
+
+
+async def test_order_stream_sends_keepalive_before_timeout(seeded_db, monkeypatch):
+    monkeypatch.setattr(orders_api, "ORDER_STREAM_KEEPALIVE_SECONDS", 0.03)
+    async with make_env(
+        seeded_db, order_stream_poll_seconds=0.05, order_stream_max_seconds=1.5
+    ) as env:
+        token = await env.eval_token(diet="nonveg", allergens=[], city="Bengaluru", budget=5000)
+        order = await _place_rest(env, token)
+        order_id = order["order_id"]
+
+        # Do not advance the clock: the order must stay PLACED (snapshot + timeout only).
+        r = await _sse_get(env.client, token, f"/api/orders/{order_id}/stream")
+        assert r.status_code == 200
+        assert r.headers["content-type"].startswith("text/event-stream")
+
+        raw = r.text.replace("\r\n", "\n")
+        assert ": keepalive\n\n" in raw
+        frames = _sse(raw)
+        assert [n for n, _ in frames] == ["order", "timeout"]
+        assert frames[0][1]["status"] == "PLACED"
+        assert frames[1][1] == {"order_id": order_id, "status": "PLACED"}
+        assert (
+            raw.index("event: order")
+            < raw.index(": keepalive\n\n")
+            < raw.index("event: timeout")
+        )
+
+        # The stored order is still PLACED after the stream times out.
+        current = await env.client.get(
+            f"/api/orders/{order_id}", headers={"Authorization": f"Bearer {token}"}
+        )
+        assert current.status_code == 200
+        assert current.json()["status"] == "PLACED"
 
 
 # ---------------------------------------------------------------------------

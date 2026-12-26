@@ -101,14 +101,14 @@ function CartDrawerPanel() {
       >
         <header className="flex items-center justify-between gap-3 border-b border-[#f1e1e1] bg-white px-4 py-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
-              <CartIcon className="h-5 w-5" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
+              <CartIcon className="h-6 w-6" />
             </span>
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-extrabold tracking-tight text-[#1c1c1c]">
+              <h2 className="font-display text-xl font-extrabold tracking-tight text-[#1c1c1c]">
                 Your cart
               </h2>
-              <p className="text-xs text-[#7d6a6a]">
+              <p className="text-[13px] text-[#7d6a6a]">
                 {itemCount > 0
                   ? `${itemCount} ${itemCount === 1 ? "item" : "items"}`
                   : "Nothing here yet"}
@@ -119,7 +119,7 @@ function CartDrawerPanel() {
             type="button"
             onClick={closeCart}
             aria-label="Close cart"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#eddada] bg-white text-[#5c4b4b] transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#eddada] bg-white text-[#5c4b4b] transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
           >
             <XIcon className="h-5 w-5" />
           </button>
@@ -138,10 +138,10 @@ function CartDrawerPanel() {
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff0f1] text-[#e23744]">
                 <CartIcon className="h-7 w-7" />
               </span>
-              <p className="mt-4 font-display text-lg font-bold text-[#1c1c1c]">
+              <p className="mt-4 font-display text-xl font-bold text-[#1c1c1c]">
                 Your cart is empty
               </p>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-[#7d6a6a]">
+              <p className="mt-1.5 max-w-xs text-[15px] leading-relaxed text-[#7d6a6a]">
                 Browse a restaurant menu or ask the Genie what&apos;s good today.
               </p>
               <Link
@@ -155,9 +155,9 @@ function CartDrawerPanel() {
           ) : (
             <div className="space-y-4">
               {cart?.restaurant ? (
-                <div className="rounded-2xl border border-[#f1e1e1] bg-white p-3.5">
+                <div className="rounded-2xl border border-[#f1e1e1] bg-white p-4">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff0f1] text-[#e23744]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff0f1] text-[#e23744]">
                       <StoreIcon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -165,12 +165,12 @@ function CartDrawerPanel() {
                         <Link
                           href={`/restaurant/${cart.restaurant.id}`}
                           onClick={closeCart}
-                          className="break-words text-sm font-bold text-[#1c1c1c] hover:text-[#e23744] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+                          className="break-words text-base font-bold text-[#1c1c1c] hover:text-[#e23744] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
                         >
                           {cart.restaurant.name}
                         </Link>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                             cart.restaurant.is_open
                               ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                               : "border-rose-200 bg-rose-50 text-rose-700"
@@ -179,7 +179,7 @@ function CartDrawerPanel() {
                           {cart.restaurant.is_open ? "Open" : "Closed"}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#7d6a6a]">
+                      <p className="mt-1 text-[13px] text-[#7d6a6a]">
                         {[cart.restaurant.cuisine, cart.restaurant.city]
                           .filter(Boolean)
                           .join(" · ")}
@@ -187,8 +187,8 @@ function CartDrawerPanel() {
                     </div>
                   </div>
                   {restaurantClosed ? (
-                    <p className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                      <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-800">
+                      <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>
                         This restaurant is marked closed, so this cart cannot be ordered. Remove
                         the items to start fresh elsewhere.
@@ -199,10 +199,10 @@ function CartDrawerPanel() {
               ) : null}
 
               {cart?.warnings.length ? (
-                <ul className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900">
+                <ul className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13px] text-amber-900">
                   {cart.warnings.map((warning, index) => (
-                    <li key={`${index}-${warning}`} className="flex items-start gap-1.5">
-                      <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <li key={`${index}-${warning}`} className="flex items-start gap-2">
+                      <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
                       <span className="break-words">{warning}</span>
                     </li>
                   ))}
@@ -217,16 +217,16 @@ function CartDrawerPanel() {
                   return (
                     <li
                       key={item.dish_id}
-                      className="flex gap-3 rounded-2xl border border-[#f1e1e1] bg-white p-3"
+                      className="flex gap-3 rounded-2xl border border-[#f1e1e1] bg-white p-3.5"
                     >
-                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#fff1f1]">
+                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#fff1f1]">
                         <FoodImage
                           src={dishImage(
                             { name: item.name, veg_type: item.veg_type },
                             cart?.restaurant?.cuisine,
                           )}
                           alt={`Representative photo of ${item.name}`}
-                          sizes="64px"
+                          sizes="80px"
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -234,30 +234,30 @@ function CartDrawerPanel() {
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <VegBadge vegType={item.veg_type} />
-                              <p className="break-words text-sm font-bold leading-snug text-[#1c1c1c]">
+                              <p className="break-words text-[15px] font-bold leading-snug text-[#1c1c1c]">
                                 {item.name}
                               </p>
                             </div>
-                            <p className="mt-1 text-xs text-[#7d6a6a]">
+                            <p className="mt-1 text-[13px] text-[#7d6a6a]">
                               {formatRupees(item.unit_price)} each
                             </p>
                           </div>
-                          <p className="shrink-0 text-sm font-bold tabular-nums text-[#1c1c1c]">
+                          <p className="shrink-0 text-[15px] font-bold tabular-nums text-[#1c1c1c]">
                             {formatRupees(item.line_total)}
                           </p>
                         </div>
 
                         {unknownAllergens ? (
-                          <p className="mt-1 text-[11px] leading-snug text-amber-800">
+                          <p className="mt-1 text-xs leading-snug text-amber-800">
                             Allergen info unknown — not allergen-free
                           </p>
                         ) : (
-                          <p className="mt-1 text-[11px] leading-snug text-[#7d6a6a]">
+                          <p className="mt-1 text-xs leading-snug text-[#7d6a6a]">
                             Declared allergens: {item.allergens.join(", ")}
                           </p>
                         )}
                         {item.safe_for_user === false ? (
-                          <p className="mt-1 text-[11px] font-semibold text-rose-700">
+                          <p className="mt-1 text-xs font-semibold text-rose-700">
                             Doesn&apos;t fit your saved diet or allergen profile
                           </p>
                         ) : null}
@@ -276,9 +276,9 @@ function CartDrawerPanel() {
                             onClick={() => void changeQuantity(item.dish_id, 0)}
                             disabled={busyDish !== null}
                             aria-label={`Remove ${item.name} from cart`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#a39292] transition-colors hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-50"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#a39292] transition-colors hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-50"
                           >
-                            <TrashIcon className="h-4 w-4" />
+                            <TrashIcon className="h-[18px] w-[18px]" />
                           </button>
                         </div>
                       </div>
@@ -296,7 +296,7 @@ function CartDrawerPanel() {
 
         {items.length > 0 && cart ? (
           <footer className="border-t border-[#f1e1e1] bg-white px-4 py-4 sm:px-5">
-            <dl className="space-y-1.5 text-sm">
+            <dl className="space-y-1.5 text-[15px]">
               <div className="flex items-center justify-between gap-3 text-[#7d6a6a]">
                 <dt>Subtotal</dt>
                 <dd className="tabular-nums">{formatRupees(cart.pricing.subtotal)}</dd>
@@ -308,16 +308,16 @@ function CartDrawerPanel() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#918080]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#918080]">
               Total equals subtotal — the dataset defines no delivery fee or taxes.
             </p>
 
-            <div className="mt-3 flex gap-2">
+            <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={() => void handleClear()}
                 disabled={busyDish !== null}
-                className={`cg-btn-secondary shrink-0 px-3.5 text-xs ${
+                className={`cg-btn-secondary shrink-0 px-4 ${
                   confirmClear ? "border-rose-300 text-rose-700 hover:bg-rose-50" : ""
                 }`}
               >
@@ -332,7 +332,7 @@ function CartDrawerPanel() {
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="cg-btn-primary flex-1 py-3"
+                className="cg-btn-primary flex-1"
               >
                 {restaurantClosed ? "Review & checkout" : "Go to checkout"}
               </Link>
@@ -341,7 +341,7 @@ function CartDrawerPanel() {
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="mt-2 text-xs font-semibold text-[#7d6a6a] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
+                className="mt-2.5 text-[13px] font-semibold text-[#7d6a6a] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744]"
               >
                 Keep my items
               </button>

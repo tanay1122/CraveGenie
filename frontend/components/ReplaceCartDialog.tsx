@@ -38,17 +38,17 @@ export default function ReplaceCartDialog() {
         className="animate-cg-slide-up relative w-full max-w-md rounded-3xl border border-[#f1e1e1] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(110,22,32,0.65)] sm:p-6"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200">
-            <AlertTriangleIcon className="h-5 w-5" />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200">
+            <AlertTriangleIcon className="h-6 w-6" />
           </span>
           <div className="min-w-0">
             <h2
               id="replace-cart-title"
-              className="font-display text-xl font-extrabold tracking-tight text-[#1c1c1c]"
+              className="font-display text-2xl font-extrabold tracking-tight text-[#1c1c1c]"
             >
               Start a new cart?
             </h2>
-            <p id="replace-cart-desc" className="mt-1.5 text-sm leading-relaxed text-[#6e5b5b]">
+            <p id="replace-cart-desc" className="mt-2 text-[15px] leading-relaxed text-[#6e5b5b]">
               Your cart already has items from{" "}
               <span className="font-semibold text-[#1c1c1c]">
                 {pendingConflict.currentRestaurantName ?? "another restaurant"}
@@ -58,9 +58,9 @@ export default function ReplaceCartDialog() {
           </div>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-[#f1e1e1] bg-[#fff8f8] px-4 py-3 text-sm text-[#453535]">
-          <p className="flex items-start gap-2">
-            <RepeatIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#e23744]" />
+        <div className="mt-4 rounded-2xl border border-[#f1e1e1] bg-[#fff8f8] px-4 py-3.5 text-[15px] text-[#453535]">
+          <p className="flex items-start gap-2.5">
+            <RepeatIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#e23744]" />
             <span>
               Replacing clears the current cart and adds{" "}
               <span className="font-semibold">{pendingConflict.dish.name}</span>

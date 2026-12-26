@@ -27,8 +27,8 @@ export default function QuantityStepper({
   size?: "sm" | "md";
 }) {
   const locked = disabled || busy;
-  const buttonSize = size === "sm" ? "h-8 w-8" : "h-9 w-9";
-  const valueWidth = size === "sm" ? "min-w-6 text-sm" : "min-w-8 text-sm";
+  const buttonSize = size === "sm" ? "h-9 w-9" : "h-11 w-11";
+  const valueWidth = size === "sm" ? "min-w-7 text-[15px]" : "min-w-9 text-base";
 
   return (
     <div
@@ -43,7 +43,7 @@ export default function QuantityStepper({
         aria-label={`Decrease ${label} quantity`}
         className={`inline-flex ${buttonSize} items-center justify-center rounded-full text-[#2d2424] transition-colors hover:bg-[#fff1f1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] disabled:cursor-not-allowed disabled:opacity-35`}
       >
-        <MinusIcon className="h-4 w-4" />
+        <MinusIcon className="h-[18px] w-[18px]" />
       </button>
       <span
         aria-live="polite"
@@ -59,7 +59,7 @@ export default function QuantityStepper({
         aria-label={`Increase ${label} quantity`}
         className={`inline-flex ${buttonSize} items-center justify-center rounded-full bg-[#1c1c1c] text-white transition-colors hover:bg-[#332828] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:bg-[#e6d2d2] disabled:text-[#a39292]`}
       >
-        <PlusIcon className="h-4 w-4" />
+        <PlusIcon className="h-[18px] w-[18px]" />
       </button>
     </div>
   );

@@ -26,9 +26,9 @@ function ErrorAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800"
+      className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-[15px] text-rose-800"
     >
-      <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+      <AlertTriangleIcon className="mt-0.5 h-[18px] w-[18px] shrink-0" />
       <span className="min-w-0 break-words">{message}</span>
     </div>
   );
@@ -47,17 +47,17 @@ function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="cg-btn-primary group w-full py-3 text-[15px]"
+      className="cg-btn-primary group w-full py-3.5 text-base"
     >
       {pending ? (
         <>
-          <Spinner className="h-4 w-4" />
+          <Spinner className="h-[18px] w-[18px]" />
           {pendingLabel}
         </>
       ) : (
         <>
           {idleLabel}
-          <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRightIcon className="h-[18px] w-[18px] transition-transform group-hover:translate-x-0.5" />
         </>
       )}
     </button>
@@ -348,7 +348,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
               ))}
             </datalist>
           ) : null}
-          <p className="mt-1 text-xs text-[#918080]">
+          <p className="mt-1.5 text-[13px] text-[#918080]">
             Menus are live in {cities.length > 0 ? cities.join(", ") : "six cities"}.
           </p>
         </div>
@@ -375,7 +375,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
               className="cg-input pl-8"
             />
           </div>
-          <p className="mt-1 text-xs text-[#918080]">A hard cap on order totals.</p>
+          <p className="mt-1.5 text-[13px] text-[#918080]">A hard cap on order totals.</p>
         </div>
 
         <fieldset className="sm:col-span-2">
@@ -386,7 +386,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
               return (
                 <label
                   key={option.value}
-                  className={`flex cursor-pointer flex-col rounded-2xl border px-3 py-2.5 transition-all focus-within:ring-2 focus-within:ring-[#e23744] focus-within:ring-offset-1 ${
+                  className={`flex cursor-pointer flex-col rounded-2xl border px-3.5 py-3 transition-all focus-within:ring-2 focus-within:ring-[#e23744] focus-within:ring-offset-1 ${
                     active
                       ? "border-[#e23744] bg-[#fff4f4] text-[#1c1c1c] shadow-[0_8px_16px_-12px_rgba(226,55,68,0.8)]"
                       : "border-[#eddada] bg-white text-[#5c4b4b] hover:border-[#e23744]/40"
@@ -401,8 +401,8 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
                     disabled={pending}
                     className="sr-only"
                   />
-                  <span className="text-sm font-semibold">{option.label}</span>
-                  <span className="mt-0.5 text-[11px] leading-snug text-[#918080]">
+                  <span className="text-[15px] font-semibold">{option.label}</span>
+                  <span className="mt-1 text-xs leading-snug text-[#918080]">
                     {option.description}
                   </span>
                 </label>
@@ -437,7 +437,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
                     onClick={() => toggleAllergen(allergen)}
                     aria-pressed={active}
                     disabled={pending}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-1 ${
+                    className={`min-h-9 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-1 ${
                       active
                         ? "border-[#1c1c1c] bg-[#1c1c1c] text-white"
                         : "border-[#eddada] bg-white text-[#5c4b4b] hover:border-[#e23744]/40"
@@ -449,7 +449,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
               })}
             </div>
           ) : null}
-          <p id={`${idPrefix}-allergens-hint`} className="mt-1.5 text-xs leading-relaxed text-[#918080]">
+          <p id={`${idPrefix}-allergens-hint`} className="mt-1.5 text-[13px] leading-relaxed text-[#918080]">
             Leave blank if unknown — empty does not mean allergen-free. Custom allergens are
             kept and flagged as unverifiable.
           </p>
@@ -470,7 +470,7 @@ function SignupForm({ onAuthed }: { onAuthed: (profile: ProfileView) => void }) 
             disabled={pending}
             className="cg-input"
           />
-          <p className="mt-1 text-xs text-[#918080]">
+          <p className="mt-1.5 text-[13px] text-[#918080]">
             Saved as text only — never geocoded. Add coordinates later in your profile for
             precise ETAs.
           </p>
@@ -492,13 +492,13 @@ function FeatureRow({
   children: ReactNode;
 }) {
   return (
-    <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#ff9aa2]">
+    <li className="flex items-start gap-3.5">
+      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f7d5d8] bg-white text-[#e23744] shadow-[0_10px_18px_-14px_rgba(226,55,68,0.8)]">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-[#d9c8c8]">{children}</p>
+        <p className="text-[15px] font-bold text-[#1c1c1c]">{title}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#7d6a6a]">{children}</p>
       </div>
     </li>
   );
@@ -511,69 +511,74 @@ export default function AuthScreen() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 lg:px-8">
+      <header className="cg-container flex items-center justify-between gap-3 py-4 lg:py-5">
         <div className="flex items-center gap-3">
-          <BrandMark className="h-10 w-10" />
+          <BrandMark className="h-11 w-11" />
           <div>
-            <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-[#1c1c1c]">
+            <p className="font-display text-2xl font-extrabold leading-none tracking-tight text-[#1c1c1c]">
               CraveGenie
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e23744]">
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#e23744]">
               Your cravings. One intelligent Genie.
             </p>
           </div>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full border border-[#eddada] bg-white px-3 py-1.5 text-xs font-semibold text-[#5c4b4b] sm:inline-flex">
-          <MapPinIcon className="h-3.5 w-3.5 text-[#e23744]" />
+        <span className="hidden items-center gap-2 rounded-full border border-[#eddada] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#5c4b4b] sm:inline-flex">
+          <MapPinIcon className="h-4 w-4 text-[#e23744]" />
           {meta ? `${meta.cities.length} cities · ` : ""}Real menus, real prices
         </span>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-6 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-10 lg:px-8 lg:py-4">
-        <section className="overflow-hidden rounded-[2rem] bg-[#1c1c1c] text-white shadow-[0_30px_60px_-35px_rgba(110,22,32,0.65)]">
-          <div className="relative h-52 w-full sm:h-64 lg:h-[300px]">
-            <FoodImage
-              src={HERO_IMAGE}
-              alt="Representative photo of an Indian spread with naan and curries"
-              sizes="(max-width: 1024px) 100vw, 560px"
-              priority
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-[#1c1c1c] via-[#1c1c1c]/25 to-transparent"
-            />
-            <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#1c1c1c] shadow-sm">
-              <SparklesIcon className="h-3.5 w-3.5 text-[#e23744]" />
+      <div className="cg-container grid flex-1 items-stretch gap-6 pb-12 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-10 lg:pb-14">
+        <section
+          aria-labelledby="auth-story-heading"
+          className="cg-hero-grid relative flex flex-col overflow-hidden rounded-[28px] border border-[#f7dede] bg-[#fff1ee] sm:rounded-[34px]"
+        >
+          <div className="p-5 pb-0 sm:p-8 sm:pb-0 lg:p-10 lg:pb-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-3.5 py-2 text-xs font-bold text-[#2d2424] shadow-sm">
+              <SparklesIcon className="h-4 w-4 text-[#e23744]" />
               AI food ordering, grounded in real menus
             </span>
-            <p className="absolute bottom-2 right-4 text-[10px] font-medium text-white/70">
-              Representative photo
-            </p>
-          </div>
-          <div className="p-6 sm:p-8 lg:p-9">
-            <h1 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl">
-              Hungry? Just{" "}
-              <span className="text-[#ff7a85]">tell the Genie.</span>
+            <h1
+              id="auth-story-heading"
+              className="mt-5 max-w-lg font-display text-[36px] font-extrabold leading-[1.05] tracking-tight text-[#1c1c1c] sm:text-[46px] lg:text-[52px]"
+            >
+              Hungry? Just <span className="text-[#e23744]">tell the Genie.</span>
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#d9c8c8] sm:text-[15px]">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[#6e5b5b] sm:text-base">
               Describe what you&apos;re craving in plain language. CraveGenie searches real
               restaurants, checks every dish against your diet, allergens and budget, and only
               places your order after you explicitly confirm.
             </p>
+          </div>
 
-            <ul className="mt-6 grid gap-3.5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              <FeatureRow icon={<ShieldIcon className="h-4 w-4" />} title="Knows your plate">
+          <div className="relative mx-5 mt-6 h-44 overflow-hidden rounded-2xl border border-white/80 shadow-[0_24px_45px_-30px_rgba(128,24,36,0.55)] sm:mx-8 sm:h-56 lg:mx-10 lg:h-64">
+            <FoodImage
+              src={HERO_IMAGE}
+              alt="Representative photo of an Indian spread with naan, curries and rice"
+              sizes="(max-width: 1024px) 100vw, 620px"
+              priority
+              className="object-cover"
+            />
+            <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#2d2424] shadow-sm">
+              Representative photo
+            </span>
+          </div>
+
+          <div className="p-5 sm:p-8 lg:p-10">
+            <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <FeatureRow icon={<ShieldIcon className="h-5 w-5" />} title="Knows your plate">
                 Diet, Jain and allergen checks on every dish, server-side.
               </FeatureRow>
-              <FeatureRow icon={<WalletIcon className="h-4 w-4" />} title="Respects your budget">
+              <FeatureRow icon={<WalletIcon className="h-5 w-5" />} title="Respects your budget">
                 Your cap is enforced on cart, preview and order.
               </FeatureRow>
-              <FeatureRow icon={<CheckCircleIcon className="h-4 w-4" />} title="Confirms first">
+              <FeatureRow icon={<CheckCircleIcon className="h-5 w-5" />} title="Confirms first">
                 Preview, then a second yes for orders above ₹2,000.
               </FeatureRow>
             </ul>
 
-            <p className="mt-6 border-t border-white/10 pt-4 text-[11px] leading-relaxed text-[#b8a8a8]">
+            <p className="mt-6 border-t border-[#f2d9d9] pt-4 text-xs leading-relaxed text-[#918080]">
               {meta
                 ? `${meta.cities.length} cities · ${meta.cuisines.length} cuisines · menus served straight from the dataset.`
                 : "Menus served straight from the dataset."}{" "}
@@ -584,14 +589,14 @@ export default function AuthScreen() {
 
         <section
           aria-label="Account access"
-          className="rounded-[2rem] border border-[#f1e1e1] bg-white p-5 shadow-[0_30px_60px_-40px_rgba(128,24,36,0.5)] sm:p-7"
+          className="flex flex-col justify-center rounded-[28px] border border-[#f1e1e1] bg-white p-5 shadow-[0_30px_60px_-42px_rgba(128,24,36,0.5)] sm:rounded-[34px] sm:p-8 lg:p-9"
         >
-          <div className="mb-5">
+          <div className="mb-6">
             <p className="cg-eyebrow">{tab === "login" ? "Welcome back" : "Join the table"}</p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#1c1c1c] sm:text-[28px]">
+            <h2 className="mt-2 font-display text-[28px] font-extrabold tracking-tight text-[#1c1c1c] sm:text-[32px]">
               {tab === "login" ? "Log in to your Genie" : "Create your account"}
             </h2>
-            <p className="mt-1 text-sm text-[#7d6a6a]">
+            <p className="mt-1.5 text-[15px] text-[#7d6a6a]">
               {tab === "login"
                 ? "Pick up your cart and cravings where you left off."
                 : "Set your diet, allergens and budget once — the Genie remembers."}
@@ -601,7 +606,7 @@ export default function AuthScreen() {
           {notice ? (
             <div
               role="status"
-              className="mb-4 rounded-2xl border border-[#f7c9cd] bg-[#fff4f4] px-3.5 py-3 text-sm text-[#8f1f27]"
+              className="mb-4 rounded-2xl border border-[#f7c9cd] bg-[#fff4f4] px-4 py-3.5 text-[15px] text-[#8f1f27]"
             >
               {notice}
             </div>
@@ -619,7 +624,7 @@ export default function AuthScreen() {
               aria-selected={tab === "login"}
               aria-controls={`${baseId}-panel`}
               onClick={() => setTab("login")}
-              className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] ${
+              className={`rounded-xl px-3 py-3 text-[15px] font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] ${
                 tab === "login"
                   ? "bg-white text-[#1c1c1c] shadow-sm"
                   : "text-[#7d6a6a] hover:text-[#1c1c1c]"
@@ -634,7 +639,7 @@ export default function AuthScreen() {
               aria-selected={tab === "signup"}
               aria-controls={`${baseId}-panel`}
               onClick={() => setTab("signup")}
-              className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] ${
+              className={`rounded-xl px-3 py-3 text-[15px] font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] ${
                 tab === "signup"
                   ? "bg-white text-[#1c1c1c] shadow-sm"
                   : "text-[#7d6a6a] hover:text-[#1c1c1c]"
@@ -656,8 +661,8 @@ export default function AuthScreen() {
             )}
           </div>
 
-          <p className="mt-5 flex items-start gap-2 border-t border-[#f9eded] pt-4 text-xs leading-relaxed text-[#918080]">
-            <LockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          <p className="mt-5 flex items-start gap-2 border-t border-[#f9eded] pt-4 text-[13px] leading-relaxed text-[#918080]">
+            <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
             <span>
               Sessions use a secure HttpOnly cookie through this site&apos;s same-origin API.
               Passwords and session tokens are never stored in browser storage.

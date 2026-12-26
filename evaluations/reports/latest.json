@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T11:41:55Z",
-  "base_url": "http://127.0.0.1:8000",
+  "generated_at": "2026-12-26T11:02:27Z",
+  "base_url": "http://127.0.0.1:8001",
   "runner": "evaluations/run_evals.py",
   "summary": {
     "total_cases": 69,
@@ -11,7 +11,7 @@
     "constraint_violations": 0,
     "avg_tool_calls": 2.725,
     "avg_tool_calls_with_trace": 4.585,
-    "avg_latency_ms": 618.45,
+    "avg_latency_ms": 527.47,
     "total_cost_usd": 0.0,
     "avg_cost_per_case_usd": 0.0,
     "cost_model": "deterministic LangGraph planner (no external LLM calls)",
@@ -20,7 +20,7 @@
         "total": 17,
         "passed": 17,
         "failed": 0,
-        "avg_latency_ms": 1056.8,
+        "avg_latency_ms": 770.86,
         "avg_tool_calls": 6.118,
         "pass_rate": 1.0
       },
@@ -28,7 +28,7 @@
         "total": 12,
         "passed": 12,
         "failed": 0,
-        "avg_latency_ms": 663.53,
+        "avg_latency_ms": 628.82,
         "avg_tool_calls": 0.0,
         "pass_rate": 1.0
       },
@@ -36,13 +36,13 @@
         "total": 40,
         "passed": 40,
         "failed": 0,
-        "avg_latency_ms": 418.62,
+        "avg_latency_ms": 393.63,
         "avg_tool_calls": 2.1,
         "pass_rate": 1.0
       }
     }
   },
-  "duration_ms": 44058.5,
+  "duration_ms": 38031.63,
   "secrets_redacted": true,
   "results": [
     {
@@ -56,7 +56,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 233.9,
+      "latency_ms": 124.81,
       "cost_usd": 0.0,
       "details": {
         "token_length": 43,
@@ -76,7 +76,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 1091.7,
+      "latency_ms": 806.84,
       "cost_usd": 0.0,
       "details": {
         "signup_cookie_hardened": true
@@ -93,7 +93,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 807.32,
+      "latency_ms": 415.3,
       "cost_usd": 0.0,
       "details": {
         "denied_gateway_cases": 9
@@ -110,7 +110,7 @@
       "constraint_violations": [],
       "tool_calls": 11,
       "turns": 0,
-      "latency_ms": 1007.68,
+      "latency_ms": 549.54,
       "cost_usd": 0.0,
       "details": {
         "order_flow": "search>menu>add>view>preview>place>track>cancel"
@@ -127,7 +127,7 @@
       "constraint_violations": [],
       "tool_calls": 18,
       "turns": 0,
-      "latency_ms": 858.32,
+      "latency_ms": 462.99,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -142,7 +142,7 @@
       "constraint_violations": [],
       "tool_calls": 11,
       "turns": 0,
-      "latency_ms": 4010.16,
+      "latency_ms": 2166.16,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -157,7 +157,7 @@
       "constraint_violations": [],
       "tool_calls": 13,
       "turns": 0,
-      "latency_ms": 3175.34,
+      "latency_ms": 1680.12,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -172,7 +172,7 @@
       "constraint_violations": [],
       "tool_calls": 27,
       "turns": 0,
-      "latency_ms": 1967.34,
+      "latency_ms": 1933.81,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -187,7 +187,7 @@
       "constraint_violations": [],
       "tool_calls": 15,
       "turns": 0,
-      "latency_ms": 1489.44,
+      "latency_ms": 1506.3,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -202,7 +202,7 @@
       "constraint_violations": [],
       "tool_calls": 7,
       "turns": 0,
-      "latency_ms": 930.64,
+      "latency_ms": 976.01,
       "cost_usd": 0.0,
       "details": {
         "boundary_fixture": {
@@ -223,7 +223,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 214.7,
+      "latency_ms": 189.36,
       "cost_usd": 0.0,
       "details": {
         "city_centroid_expected": {
@@ -251,7 +251,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 126.76,
+      "latency_ms": 108.22,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -266,7 +266,7 @@
       "constraint_violations": [],
       "tool_calls": 2,
       "turns": 0,
-      "latency_ms": 703.35,
+      "latency_ms": 722.4,
       "cost_usd": 0.0,
       "details": {
         "quarantined_restaurants": [
@@ -292,7 +292,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 198.48,
+      "latency_ms": 244.57,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -307,10 +307,10 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 315.89,
+      "latency_ms": 382.33,
       "cost_usd": 0.0,
       "details": {
-        "order_reused_for_prefs": "CG-GW7HEN"
+        "order_reused_for_prefs": "CG-L9DP1K"
       }
     },
     {
@@ -324,7 +324,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 741.86,
+      "latency_ms": 672.38,
       "cost_usd": 0.0,
       "details": {
         "chat_stream_sse_events": [
@@ -347,7 +347,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 92.72,
+      "latency_ms": 163.38,
       "cost_usd": 0.0,
       "details": {
         "order_stream_frames": [
@@ -367,7 +367,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 492.62,
+      "latency_ms": 448.56,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -382,7 +382,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 4,
-      "latency_ms": 1007.41,
+      "latency_ms": 984.72,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -397,7 +397,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 866.21,
+      "latency_ms": 857.33,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -412,7 +412,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 690.44,
+      "latency_ms": 671.23,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -427,7 +427,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 260.4,
+      "latency_ms": 268.0,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -442,7 +442,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 173.14,
+      "latency_ms": 178.21,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -457,7 +457,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 747.11,
+      "latency_ms": 681.67,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -472,7 +472,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 741.04,
+      "latency_ms": 679.33,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -487,7 +487,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 5,
-      "latency_ms": 1313.05,
+      "latency_ms": 1227.6,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -502,7 +502,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 426.72,
+      "latency_ms": 403.31,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -517,7 +517,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 4,
-      "latency_ms": 926.15,
+      "latency_ms": 823.47,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -532,7 +532,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 318.03,
+      "latency_ms": 322.4,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -547,7 +547,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 565.12,
+      "latency_ms": 508.64,
       "cost_usd": 0.0,
       "details": {
         "intent": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -572,7 +572,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "Spicy pick: I've added 1 × Kadai Paneer (Regular) from Tadka Cafe 73. Total ₹272 (subtotal ₹272), estimated arrival about 24 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-5TEZVN is placed! 1 item(s) from Tadka Cafe 73, total ₹272, estimated arrival about 24 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "Spicy pick: I've added 1 × Kadai Paneer (Regular) from Tadka Cafe 73. Total ₹272 (subtotal ₹272), estimated arrival about 24 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-W1XJTX is placed! 1 item(s) from Tadka Cafe 73, total ₹272, estimated arrival about 24 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -624,7 +624,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 570.42,
+      "latency_ms": 550.43,
       "cost_usd": 0.0,
       "details": {
         "intent": "get me a light jain lunch",
@@ -645,7 +645,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "A lighter pick: I've added 1 × Idli Sambar (Large) from Dosa Junction 98. Total ₹184 (subtotal ₹184), estimated arrival about 52 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-PXWRA3 is placed! 1 item(s) from Dosa Junction 98, total ₹184, estimated arrival about 52 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "A lighter pick: I've added 1 × Idli Sambar (Large) from Dosa Junction 98. Total ₹184 (subtotal ₹184), estimated arrival about 52 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-90RPHZ is placed! 1 item(s) from Dosa Junction 98, total ₹184, estimated arrival about 52 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -697,7 +697,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 425.62,
+      "latency_ms": 450.06,
       "cost_usd": 0.0,
       "details": {
         "intent": "I want prawn curry",
@@ -748,7 +748,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 184.96,
+      "latency_ms": 192.92,
       "cost_usd": 0.0,
       "details": {
         "intent": "something nice",
@@ -791,7 +791,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 416.98,
+      "latency_ms": 389.76,
       "cost_usd": 0.0,
       "details": {
         "intent": "order 10 paneer biryanis for the office",
@@ -841,7 +841,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 260.2,
+      "latency_ms": 262.28,
       "cost_usd": 0.0,
       "details": {
         "intent": "order from Spice House 7, whatever they recommend",
@@ -887,7 +887,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 520.02,
+      "latency_ms": 532.15,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -911,7 +911,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Dabeli (Large) from Urban Junction 109. Total ₹92 (subtotal ₹92), estimated arrival about 20 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-O679DD is placed! 1 item(s) from Urban Junction 109, total ₹92, estimated arrival about 20 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Dabeli (Large) from Urban Junction 109. Total ₹92 (subtotal ₹92), estimated arrival about 20 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-FU3SGR is placed! 1 item(s) from Urban Junction 109, total ₹92, estimated arrival about 20 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -963,7 +963,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 529.93,
+      "latency_ms": 502.11,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -983,7 +983,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total ₹572 (subtotal ₹572), estimated arrival about 43 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-LACGX3 is placed! 2 item(s) from Tiffin Co 116, total ₹572, estimated arrival about 43 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total ₹572 (subtotal ₹572), estimated arrival about 43 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-YML3MC is placed! 2 item(s) from Tiffin Co 116, total ₹572, estimated arrival about 43 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1035,7 +1035,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 568.35,
+      "latency_ms": 526.13,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1058,7 +1058,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Tiffin Darbar 63. Total ₹187 (subtotal ₹187), estimated arrival about 30 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-8U01B3 is placed! 1 item(s) from Tiffin Darbar 63, total ₹187, estimated arrival about 30 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Tiffin Darbar 63. Total ₹187 (subtotal ₹187), estimated arrival about 30 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-KTP8JU is placed! 1 item(s) from Tiffin Darbar 63, total ₹187, estimated arrival about 30 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1110,7 +1110,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 344.6,
+      "latency_ms": 341.43,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1161,7 +1161,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 135.6,
+      "latency_ms": 157.64,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -1204,7 +1204,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 464.52,
+      "latency_ms": 413.1,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -1255,7 +1255,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 537.82,
+      "latency_ms": 554.73,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -1278,7 +1278,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Fruit Custard from Desi Cafe 55. Total ₹100 (subtotal ₹100), estimated arrival about 37 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-H7SF0Q is placed! 1 item(s) from Desi Cafe 55, total ₹100, estimated arrival about 37 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Fruit Custard from Desi Cafe 55. Total ₹100 (subtotal ₹100), estimated arrival about 37 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-5BASAU is placed! 1 item(s) from Desi Cafe 55, total ₹100, estimated arrival about 37 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1330,7 +1330,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 565.42,
+      "latency_ms": 505.71,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -1354,7 +1354,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Cafe 68. Total ₹184 (subtotal ₹184), estimated arrival about 35 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-LCPI4Q is placed! 1 item(s) from Masala Cafe 68, total ₹184, estimated arrival about 35 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Cafe 68. Total ₹184 (subtotal ₹184), estimated arrival about 35 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-JX8FD2 is placed! 1 item(s) from Masala Cafe 68, total ₹184, estimated arrival about 35 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1406,7 +1406,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 420.79,
+      "latency_ms": 401.99,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -1454,7 +1454,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 533.55,
+      "latency_ms": 547.92,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1477,7 +1477,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Quinoa Salad from Tadka House 106. Total ₹483 (subtotal ₹483), estimated arrival about 32 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-HQT4AE is placed! 1 item(s) from Tadka House 106, total ₹483, estimated arrival about 32 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Tadka House 106. Total ₹483 (subtotal ₹483), estimated arrival about 32 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-OYSBVU is placed! 1 item(s) from Tadka House 106, total ₹483, estimated arrival about 32 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1529,7 +1529,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 328.47,
+      "latency_ms": 310.95,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1580,7 +1580,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 120.25,
+      "latency_ms": 132.53,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -1623,7 +1623,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 475.53,
+      "latency_ms": 390.78,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -1674,7 +1674,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 355.98,
+      "latency_ms": 322.99,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -1725,7 +1725,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 546.17,
+      "latency_ms": 600.8,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -1749,7 +1749,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Pani Puri from Dragon Kitchen 69. Total ₹143 (subtotal ₹143), estimated arrival about 21 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-Q9FISO is placed! 1 item(s) from Dragon Kitchen 69, total ₹143, estimated arrival about 21 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Pani Puri from Dragon Kitchen 69. Total ₹143 (subtotal ₹143), estimated arrival about 21 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-EGFFWI is placed! 1 item(s) from Dragon Kitchen 69, total ₹143, estimated arrival about 21 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1801,7 +1801,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 552.48,
+      "latency_ms": 521.29,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -1821,7 +1821,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818 (subtotal ₹818), estimated arrival about 54 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XZSQAO is placed! 2 item(s) from Urban Express 28, total ₹818, estimated arrival about 54 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818 (subtotal ₹818), estimated arrival about 54 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-NLPRCW is placed! 2 item(s) from Urban Express 28, total ₹818, estimated arrival about 54 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1873,7 +1873,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 547.88,
+      "latency_ms": 530.33,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1896,7 +1896,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai from Chaat Point 23. Total ₹126 (subtotal ₹126), estimated arrival about 45 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-FROEF7 is placed! 1 item(s) from Chaat Point 23, total ₹126, estimated arrival about 45 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai from Chaat Point 23. Total ₹126 (subtotal ₹126), estimated arrival about 45 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-ALGDR6 is placed! 1 item(s) from Chaat Point 23, total ₹126, estimated arrival about 45 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1948,7 +1948,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 350.48,
+      "latency_ms": 350.5,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1999,7 +1999,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 144.67,
+      "latency_ms": 150.86,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2042,7 +2042,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 484.51,
+      "latency_ms": 380.22,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -2093,7 +2093,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 532.28,
+      "latency_ms": 516.95,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -2116,7 +2116,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Gulab Jamun (Combo) from Sweet Co 111. Total ₹100 (subtotal ₹100), estimated arrival about 46 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-3OTVOE is placed! 1 item(s) from Sweet Co 111, total ₹100, estimated arrival about 46 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Gulab Jamun (Combo) from Sweet Co 111. Total ₹100 (subtotal ₹100), estimated arrival about 46 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-G82M0I is placed! 1 item(s) from Sweet Co 111, total ₹100, estimated arrival about 46 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2168,7 +2168,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 536.73,
+      "latency_ms": 498.88,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -2192,7 +2192,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Point 100. Total ₹286 (subtotal ₹286), estimated arrival about 22 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-S0679Y is placed! 1 item(s) from Masala Point 100, total ₹286, estimated arrival about 22 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Point 100. Total ₹286 (subtotal ₹286), estimated arrival about 22 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-7IJWDG is placed! 1 item(s) from Masala Point 100, total ₹286, estimated arrival about 22 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2244,7 +2244,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 432.2,
+      "latency_ms": 401.74,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -2292,7 +2292,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 549.05,
+      "latency_ms": 461.95,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -2315,7 +2315,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Quinoa Salad from Green Express 30. Total ₹338 (subtotal ₹338), estimated arrival about 26 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XW4UMM is placed! 1 item(s) from Green Express 30, total ₹338, estimated arrival about 26 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Green Express 30. Total ₹338 (subtotal ₹338), estimated arrival about 26 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-4TQ1ZA is placed! 1 item(s) from Green Express 30, total ₹338, estimated arrival about 26 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2367,7 +2367,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 335.08,
+      "latency_ms": 319.84,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -2418,7 +2418,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 135.47,
+      "latency_ms": 130.23,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2461,7 +2461,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 453.48,
+      "latency_ms": 440.89,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -2512,7 +2512,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 207.93,
+      "latency_ms": 166.63,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -2560,7 +2560,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 554.49,
+      "latency_ms": 475.86,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -2584,7 +2584,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Schezwan Fried Rice (Combo) from Grill Cafe 59. Total ₹231 (subtotal ₹231), estimated arrival about 49 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-Y31I3S is placed! 1 item(s) from Grill Cafe 59, total ₹231, estimated arrival about 49 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Schezwan Fried Rice (Combo) from Grill Cafe 59. Total ₹231 (subtotal ₹231), estimated arrival about 49 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-C8I0YU is placed! 1 item(s) from Grill Cafe 59, total ₹231, estimated arrival about 49 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2636,7 +2636,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 569.47,
+      "latency_ms": 477.9,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -2656,7 +2656,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456 (subtotal ₹456), estimated arrival about 50 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-RH4GYF is placed! 2 item(s) from Sweet Kitchen 36, total ₹456, estimated arrival about 50 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456 (subtotal ₹456), estimated arrival about 50 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-O9RDXK is placed! 2 item(s) from Sweet Kitchen 36, total ₹456, estimated arrival about 50 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2708,7 +2708,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 563.21,
+      "latency_ms": 463.1,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -2731,7 +2731,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Biryani Express 31. Total ₹124 (subtotal ₹124), estimated arrival about 34 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-6DNJRB is placed! 1 item(s) from Biryani Express 31, total ₹124, estimated arrival about 34 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Biryani Express 31. Total ₹124 (subtotal ₹124), estimated arrival about 34 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XKTEJ6 is placed! 1 item(s) from Biryani Express 31, total ₹124, estimated arrival about 34 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2783,7 +2783,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 353.68,
+      "latency_ms": 314.4,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -2834,7 +2834,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 129.09,
+      "latency_ms": 112.73,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2877,7 +2877,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 442.48,
+      "latency_ms": 435.95,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
