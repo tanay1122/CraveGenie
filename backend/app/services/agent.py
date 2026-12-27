@@ -818,7 +818,7 @@ async def _city_pool(session, user, allergens, city: str, settings: Settings):
         raise AppError(
             "LOCATION_UNAVAILABLE",
             "I need a delivery location to estimate ETA. Set your profile city to one of the supported cities or add coordinates.",
-            {"supported_cities": list(DATASET_CITIES)},
+            {"supported_cities": await catalog_service.available_cities(session)},
         )
     menus = await catalog_service._load_city_menu(session, user, allergens, restaurants, location, settings)
     pool = []
@@ -974,7 +974,7 @@ def _recommendation_event(
         "data": {
             "results": results,
             "city_supported": city_supported,
-            "supported_cities": supported_cities if supported_cities is not None else list(DATASET_CITIES),
+            "supported_cities": list(supported_cities) if supported_cities is not None else [],
             "title": title,
             "note": note,
             "total": total if total is not None else len(results),
@@ -1162,6 +1162,7 @@ async def _present_option_results(
         title=title,
         note=note,
         total=total_available,
+        supported_cities=await catalog_service.available_cities(session),
     )
     if not payload:
         return [], lead
@@ -1180,6 +1181,10 @@ async def _present_option_results(
     return [event], reply
 
 
+def _cities_text(cities: list[str]) -> str:
+    return ", ".join(cities) if cities else "none available yet"
+
+
 async def _load_city_full(session, user, allergens, city: str, settings: Settings):
     """Return (restaurants, menus_by_restaurant_id) including unsafe dishes for diagnosis."""
     restaurants = list(
@@ -1192,7 +1197,7 @@ async def _load_city_full(session, user, allergens, city: str, settings: Setting
         raise AppError(
             "LOCATION_UNAVAILABLE",
             "I need a delivery location to estimate ETA. Set your profile city to one of the supported cities or add coordinates.",
-            {"supported_cities": list(DATASET_CITIES)},
+            {"supported_cities": await catalog_service.available_cities(session)},
         )
     menus = await catalog_service._load_city_menu(session, user, allergens, restaurants, location, settings)
     return restaurants, menus
@@ -1476,7 +1481,8 @@ def _save_restaurant_context(
     sd["cart_focus"] = False
 
 
-def _safe_alternative_offer(
+async def _safe_alternative_offer(
+    session,
     sd: dict,
     city: str,
     safe_pool: list[tuple[Any, Any]],
@@ -1503,7 +1509,12 @@ def _safe_alternative_offer(
         requested_budget=budget,
     )
     sd["cart_focus"] = False
-    event = _recommendation_event(payload, title="Safe alternatives", total=len(payload))
+    event = _recommendation_event(
+        payload,
+        title="Safe alternatives",
+        total=len(payload),
+        supported_cities=await catalog_service.available_cities(session),
+    )
     listing = (
         " Safe alternatives from open restaurants: "
         + _options_list_text(payload)
@@ -1636,11 +1647,12 @@ async def _handle_discovery(
             sd, city=city, meal=meal, spec=spec, results=[], mode="new", requested_budget=requested_budget
         )
         sd["cart_focus"] = False
+        supported = await catalog_service.available_cities(session)
         return _finish(
             [],
             (
                 f"We don't have restaurants in {city} in our dataset yet. "
-                f"Supported cities: {', '.join(DATASET_CITIES)}. Would you like to search in one of these cities instead?"
+                f"Supported cities: {_cities_text(supported)}. Would you like to search in one of these cities instead?"
             ),
             f"No dataset restaurants in {city}",
         )
@@ -1650,8 +1662,13 @@ async def _handle_discovery(
         _save_dish_context(
             sd, city=city, meal=meal, spec=spec, results=[], mode="new", requested_budget=requested_budget
         )
+        supported = await catalog_service.available_cities(session)
         event = _recommendation_event(
-            [], title=_option_title(spec, meal), total=0, note="No safe dishes for this profile."
+            [],
+            title=_option_title(spec, meal),
+            total=0,
+            note="No safe dishes for this profile.",
+            supported_cities=supported,
         )
         return _finish(
             [event],
@@ -1815,7 +1832,11 @@ async def _handle_discovery(
         note="No safe options matched.",
     )
     event = _recommendation_event(
-        [], title=_option_title(spec, meal), total=0, note="No safe options matched."
+        [],
+        title=_option_title(spec, meal),
+        total=0,
+        note="No safe options matched.",
+        supported_cities=await catalog_service.available_cities(session),
     )
     reason = f"I couldn't find any {scope}. Nothing has been added to your cart. Try a different cuisine, dish, or budget."
     return _finish(
@@ -1877,7 +1898,10 @@ async def _handle_next_dish_options(
     if restaurants is None:
         return _finish(
             [],
-            f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}.",
+            (
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}."
+            ),
             f"No dataset restaurants in {city}",
         )
     safe_pool = _safe_pool_from_menus(restaurants, menus)
@@ -2133,7 +2157,8 @@ async def _cheaper_from_cart(
             [],
             (
                 f"I couldn't check cheaper options in {city} because we don't have restaurants there in our dataset yet. "
-                f"Supported cities: {', '.join(DATASET_CITIES)}. I haven't changed your cart, and nothing has been added yet."
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
+                "I haven't changed your cart, and nothing has been added yet."
             ),
             f"No dataset restaurants in {city}",
         )
@@ -2273,7 +2298,8 @@ async def _cheaper_from_dish_context(
         return _finish(
             [],
             (
-                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
                 "I haven't changed your cart, and nothing has been added yet."
             ),
             f"No dataset restaurants in {city}",
@@ -2348,7 +2374,8 @@ async def _cheaper_from_restaurant_context(
         return _finish(
             [],
             (
-                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
                 "I haven't changed your cart, and nothing has been added yet."
             ),
             f"No dataset restaurants in {city}",
@@ -2437,7 +2464,8 @@ async def _cheaper_fallback(
         return _finish(
             [],
             (
-                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
                 "I haven't changed your cart, and nothing has been added yet."
             ),
             f"No dataset restaurants in {city}",
@@ -2690,7 +2718,8 @@ async def _handle_add_by_name(
             [],
             (
                 f"We don't have restaurants in {city} in our dataset yet. "
-                f"Supported cities: {', '.join(DATASET_CITIES)}. Try one of these cities, or tell me a dish in your profile city."
+                f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
+                "Try one of these cities, or tell me a dish in your profile city."
             ),
             f"No dataset restaurants in {city}",
         )
@@ -2748,8 +2777,8 @@ async def _handle_add_by_name(
                     f"because {e.message.rstrip('.')}."
                 )
                 events = [_error_event(e)]
-                offer = _safe_alternative_offer(
-                    sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+                offer = await _safe_alternative_offer(
+                    session, sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
                 )
                 if offer is not None:
                     alt_events, listing = offer
@@ -2771,8 +2800,8 @@ async def _handle_add_by_name(
         reason = _block_reason_for_dish(user, allergens, rep_r, rep_d)
         base = f"I couldn't find a safe match for \"{display}\" because {reason}."
         events: list[dict] = []
-        offer = _safe_alternative_offer(
-            sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+        offer = await _safe_alternative_offer(
+            session, sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
         )
         if offer is not None:
             alt_events, listing = offer
@@ -2794,8 +2823,8 @@ async def _handle_add_by_name(
     if conflict:
         extras.append(f"Also, {conflict}.")
     events = []
-    offer = _safe_alternative_offer(
-        sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+    offer = await _safe_alternative_offer(
+        session, sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
     )
     prefix = base + (" " + " ".join(extras) if extras else "")
     if offer is not None:
@@ -3551,7 +3580,8 @@ async def _plan(state: "AgentState") -> dict:
             return _out(
                 [],
                 (
-                    f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                    f"We don't have restaurants in {city} in our dataset yet. "
+                    f"Supported cities: {_cities_text(await catalog_service.available_cities(session))}. "
                     "Would you like to search in one of these cities instead?"
                 ),
             )

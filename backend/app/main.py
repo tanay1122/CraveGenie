@@ -26,6 +26,7 @@ from .db import build_engine, build_sessionmaker, init_models
 from .errors import AppError
 from .mcp_server import build_mcp
 from .runtime import Runtime, init_runtime, set_runtime
+from .seed import ensure_catalog_seeded
 
 logger = logging.getLogger("cravegenie.main")
 
@@ -159,6 +160,30 @@ def create_app(settings: Settings | None = None, runtime: Runtime | None = None)
         try:
             if app_settings.should_auto_create:
                 await init_models(rt.engine)
+            if app_settings.seed_on_startup:
+                try:
+                    result = await ensure_catalog_seeded(rt.sessionmaker)
+                except Exception:
+                    logger.exception(
+                        "Catalog startup seeding failed; refusing to serve an incomplete catalog."
+                    )
+                    raise
+                counts = result["counts"]
+                if result["seeded"]:
+                    logger.info(
+                        "Catalog seeded on startup: %s restaurants, %s dishes, %s allergen rows.",
+                        counts["restaurants"],
+                        counts["dishes"],
+                        counts["dish_allergens"],
+                    )
+                else:
+                    logger.info(
+                        "Catalog already complete (restaurants=%s, dishes=%s, dish_allergens=%s); "
+                        "skipped startup seeding.",
+                        counts["restaurants"],
+                        counts["dishes"],
+                        counts["dish_allergens"],
+                    )
             async with mcp_runtime.manager.run():
                 yield
         finally:

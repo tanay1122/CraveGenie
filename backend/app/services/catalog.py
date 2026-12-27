@@ -12,6 +12,7 @@ from ..models import Dish, DishAllergen, Restaurant, User
 from ..rules import (
     DATASET_ALLERGENS,
     DATASET_CITIES,
+    DATASET_CUISINES,
     build_public_description,
     compute_eta,
     dish_safety,
@@ -32,6 +33,20 @@ from ..schemas import (
 
 def restaurant_brief(r: Restaurant) -> RestaurantBrief:
     return RestaurantBrief(id=r.id, name=r.name, city=r.city, cuisine=r.cuisine, is_open=bool(r.is_open))
+
+
+async def available_cities(session: AsyncSession) -> list[str]:
+    """Cities with catalog rows, returned in canonical DATASET_CITIES order."""
+    rows = (await session.execute(select(Restaurant.city).distinct())).scalars().all()
+    present = {str(city).strip().lower() for city in rows if city and str(city).strip()}
+    return [city for city in DATASET_CITIES if city.lower() in present]
+
+
+async def available_cuisines(session: AsyncSession) -> list[str]:
+    """Cuisines with catalog rows, returned in canonical DATASET_CUISINES order."""
+    rows = (await session.execute(select(Restaurant.cuisine).distinct())).scalars().all()
+    present = {str(cuisine).strip().lower() for cuisine in rows if cuisine and str(cuisine).strip()}
+    return [cuisine for cuisine in DATASET_CUISINES if cuisine.lower() in present]
 
 
 async def resolve_user_location(session: AsyncSession, user: User) -> tuple[float, float, str] | None:
@@ -179,7 +194,7 @@ async def search_restaurants(
     settings: Settings,
 ) -> SearchRestaurantsOutput:
     city_req = (inp.city if inp.city is not None else user.city or "").strip()
-    supported_cities = list(DATASET_CITIES)
+    supported_cities = await available_cities(session)
     if not city_req:
         return SearchRestaurantsOutput(
             results=[], total=0, limit=inp.limit, offset=inp.offset, city_supported=False, supported_cities=supported_cities
@@ -259,7 +274,7 @@ async def get_menu(
         raise AppError(
             "LOCATION_UNAVAILABLE",
             "We could not resolve a delivery location for ETA. Add coordinates or choose one of the supported cities.",
-            {"supported_cities": list(DATASET_CITIES)},
+            {"supported_cities": await available_cities(session)},
         )
     dishes = (
         await session.execute(select(Dish).where(Dish.restaurant_id == restaurant.id).order_by(Dish.id))
@@ -310,7 +325,7 @@ async def recommended_dishes(
     list is varied instead of being dominated by a single high-rated menu.
     """
     city_req = (city if city is not None else user.city or "").strip()
-    supported_cities = list(DATASET_CITIES)
+    supported_cities = await available_cities(session)
     if not city_req:
         return RecommendedDishesOutput(results=[], city_supported=False, supported_cities=supported_cities)
     restaurants = (

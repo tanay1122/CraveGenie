@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..errors import AppError
-from ..rules import DATASET_ALLERGENS, DATASET_CITIES, DATASET_CUISINES
+from ..rules import DATASET_ALLERGENS
 from ..schemas import (
     CatalogMetaOutput,
     GetMenuInput,
@@ -37,11 +37,11 @@ def _validated_restaurant_id(restaurant_id: str) -> str:
 
 
 @router.get("/catalog/meta", response_model=CatalogMetaOutput)
-async def catalog_meta() -> CatalogMetaOutput:
-    """Public dataset facts for filters/selectors (no user data)."""
+async def catalog_meta(session: AsyncSession = Depends(get_session)) -> CatalogMetaOutput:
+    """Public catalog facts derived from real catalog rows (no user data)."""
     return CatalogMetaOutput(
-        cities=list(DATASET_CITIES),
-        cuisines=list(DATASET_CUISINES),
+        cities=await catalog_service.available_cities(session),
+        cuisines=await catalog_service.available_cuisines(session),
         allergens=list(DATASET_ALLERGENS),
     )
 

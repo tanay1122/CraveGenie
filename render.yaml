@@ -8,10 +8,11 @@ services:
     region: singapore
     rootDir: backend
     buildCommand: pip install -e .
-    # Run pending Alembic migrations before every start; seed once via the initial deploy hook.
+    # Run pending Alembic migrations before every start. The app then idempotently
+    # seeds an empty/partial catalog at startup (SEED_ON_STARTUP=true); complete
+    # catalogs are skipped, and user/cart/order data is never modified.
     startCommand: python -m alembic upgrade head && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health/ready
-    initialDeployHook: python scripts/seed.py
     envVars:
       - key: PYTHON_VERSION
         value: "3.14.10"
@@ -21,6 +22,8 @@ services:
         value: "production"
       - key: AUTO_CREATE_TABLES
         value: "false"
+      - key: SEED_ON_STARTUP
+        value: "true"
       - key: COOKIE_SECURE
         value: "true"
       - key: CORS_ORIGINS

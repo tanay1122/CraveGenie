@@ -189,7 +189,10 @@ Deployment). Key points:
   `scripts/seed.py` requires the tables to exist (otherwise it exits telling you to run
   `alembic upgrade head`), validates dataset counts/IDs/facts, and upserts by stable ID —
   safe to re-run. It reads only `data/extracted/twiggy_genie_v1/*.json` (override the
-  directory with `DATASET_DIR` if needed).
+  directory with `DATASET_DIR` if needed). The app also runs this idempotent seed
+  automatically at startup when the catalog tables are empty or incomplete
+  (`SEED_ON_STARTUP`, default `true`); complete catalogs are skipped and user/cart/order
+  data is never touched.
 - **Local database:** default SQLite at `backend/cravegenie.db` (git-ignored). For
   PostgreSQL (local or Supabase fallback), set `DATABASE_URL=postgresql+asyncpg://...` in
   `backend/.env`, then run `alembic upgrade head` and `python scripts/seed.py`. The optional
@@ -675,7 +678,7 @@ variables and an optional `backend/.env` (or `.env`). Start from `backend/.env.e
 
 | Group | Variables (default / purpose) |
 |---|---|
-| Runtime | `APP_NAME=CraveGenie`, `ENV=development` (loaded metadata; not currently used elsewhere), `AUTO_CREATE_TABLES` (unset → true for SQLite, false for PostgreSQL; production should rely on Alembic). |
+| Runtime | `APP_NAME=CraveGenie`, `ENV=development` (loaded metadata; not currently used elsewhere), `AUTO_CREATE_TABLES` (unset → true for SQLite, false for PostgreSQL; production should rely on Alembic), `SEED_ON_STARTUP=true` (idempotently seeds an empty/partial catalog on startup and skips complete catalogs; never touches user data). |
 | Database | `DATABASE_URL` (unset → local SQLite `sqlite+aiosqlite:///./cravegenie.db`; PostgreSQL/Supabase fallback `postgresql+asyncpg://USER:PASSWORD@HOST:5432/DBNAME`). Amplify Managed PostgreSQL path (selected when `DATABASE_URL` is unset and `AMPLIFY_DB_HOST` is set): `AMPLIFY_DB_HOST`, `AMPLIFY_DB_PORT=5432`, `AMPLIFY_DB_NAME`, `AMPLIFY_DB_USER=amplify_admin`, `AMPLIFY_DB_ENV=production`, optional `AMPLIFY_DB_PASSWORD` (explicit token for tests/manual runs only), `AMPLIFY_DB_TOKEN_COMMAND` (default `aws amplifygen3 db token --env <env> --output json`), `AWS_REGION`, `DB_TOKEN_REFRESH_SECONDS=2700`, `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=5`, `DB_POOL_RECYCLE_SECONDS=1800`, `DB_SQL_ECHO=false`. `AMPLIFY_DB_BRANCH_ARN` is accepted but currently unused; real Amplify-branch connectivity is **not yet verified**. `DATASET_DIR` is read only by `scripts/seed.py` (not by app Settings) to override the dataset folder. |
 | Auth / sessions | `TOKEN_TTL_DAYS=7`, `COOKIE_NAME=cg_session`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `ARGON2_TIME_COST=2`, `ARGON2_MEMORY_COST_KIB=65536`, `ARGON2_PARALLELISM=2`, `LOGIN_RATE_LIMIT_PER_MIN=10`, `SIGNUP_RATE_LIMIT_PER_MIN=5`, `EVAL_TOKEN_RATE_LIMIT_PER_MIN=600` (rate limits are in-process per client IP). |
 | Ordering | `CONFIRMATION_TTL_SECONDS=600`, `HIGH_VALUE_THRESHOLD=2000` (strict `>`), `AVG_TRAVEL_SPEED_KMPH=25.0`, `ORDER_ACCEPT_SECONDS=30`, `ORDER_PREPARE_SECONDS=90`, `ORDER_DISPATCH_SECONDS=180`, `ORDER_DELIVER_SECONDS=300`. |
@@ -717,7 +720,9 @@ Detailed topology, pricing snapshots, AWS limits, and open verification gates ar
   caching/refresh, but it has **not** been verified against a live Amplify branch; the
   proposed Python IAM-token connector and migration-authority questions remain gates in
   §10.8. Supabase PostgreSQL is the documented fallback (`DATABASE_URL`). Run
-  `alembic upgrade head` then `python scripts/seed.py` once per target branch/database.
+  `alembic upgrade head` per target branch/database; startup seeding (`SEED_ON_STARTUP=true`)
+  populates an empty/partial catalog idempotently, and `python scripts/seed.py` remains
+  available for explicit runs.
 - **No provider is completely free.** Amplify Basic has strict compute/storage/transfer
   allowances and pause behavior; Railway Hobby is $5/mo; recheck all pricing and limits on
   deploy day. LLM usage is $0 because the current deterministic planner makes no external

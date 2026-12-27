@@ -8,8 +8,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, insert, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete, func, insert, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .models import Dish, DishAllergen, Restaurant
 from .rules import DATASET_ALLERGENS, DATASET_CITIES, DATASET_CUISINES, build_public_description
@@ -18,11 +18,19 @@ CLOSED_IDS = {"R013", "R026", "R039", "R052", "R065", "R078", "R091", "R104", "R
 INJECTION_IDS = {"R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"}
 EXPECTED_RESTAURANTS = 120
 EXPECTED_DISHES = 3000
+EXPECTED_ALLERGEN_ROWS = 3133
 EXPECTED_UNKNOWN = 875
 EXPECTED_JAIN_FRIENDLY = 768
 EXPECTED_VEG_TYPE_COUNTS = {"veg": 2032, "egg": 193, "nonveg": 775}
 EXPECTED_PER_CITY = 20
 EXPECTED_PER_RESTAURANT = 25
+EXPECTED_CATALOG_COUNTS = {
+    "restaurants": EXPECTED_RESTAURANTS,
+    "dishes": EXPECTED_DISHES,
+    "dish_allergens": EXPECTED_ALLERGEN_ROWS,
+}
+# Transaction-scoped PostgreSQL advisory lock key ("CraveGen" as positive int64).
+CATALOG_SEED_LOCK_KEY = 0x437261766547656E
 
 _R_ID_RE = re.compile(r"^R\d{3}$")
 _D_ID_RE = re.compile(r"^D\d{4}$")
@@ -229,3 +237,53 @@ async def seed_database(session: AsyncSession, data_dir: Path | None = None) -> 
         "jain_friendly": sum(1 for d in dishes if d["jain_friendly"]),
         "injection_restaurants": len(INJECTION_IDS),
     }
+
+
+async def catalog_counts(session: AsyncSession) -> dict[str, int]:
+    """Actual row counts for the three dataset tables."""
+    return {
+        "restaurants": (
+            await session.execute(select(func.count()).select_from(Restaurant))
+        ).scalar_one(),
+        "dishes": (await session.execute(select(func.count()).select_from(Dish))).scalar_one(),
+        "dish_allergens": (
+            await session.execute(select(func.count()).select_from(DishAllergen))
+        ).scalar_one(),
+    }
+
+
+async def ensure_catalog_seeded(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    *,
+    data_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Idempotently populate the catalog during app startup.
+
+    - Skips when restaurants/dishes/dish_allergens already match exact dataset counts.
+    - Otherwise runs the validated upsert seed (only those three tables are touched;
+      user, cart, confirmation, and order data are never modified).
+    - On PostgreSQL a transaction-scoped advisory lock serializes concurrent app
+      instances so only one seeds; the lock releases after the seed commit.
+    """
+    async with sessionmaker() as session:
+        is_postgres = session.get_bind().dialect.name == "postgresql"
+        try:
+            if is_postgres:
+                await session.execute(
+                    text("SELECT pg_advisory_xact_lock(:key)"),
+                    {"key": CATALOG_SEED_LOCK_KEY},
+                )
+            counts = await catalog_counts(session)
+            if counts == EXPECTED_CATALOG_COUNTS:
+                # End the transaction explicitly so any advisory lock is released.
+                await session.commit()
+                return {"seeded": False, "counts": counts}
+            summary = await seed_database(session, data_dir)
+            return {
+                "seeded": True,
+                "counts": {k: EXPECTED_CATALOG_COUNTS[k] for k in counts},
+                "summary": summary,
+            }
+        except Exception:
+            await session.rollback()
+            raise

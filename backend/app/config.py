@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     app_name: str = "CraveGenie"
     env: str = "development"  # development | test | production
     auto_create_tables: bool | None = None  # default: True for sqlite, False otherwise
+    # On startup, idempotently seed the dataset when catalog tables are empty/incomplete.
+    # Safe on every boot: skipped when all three catalog tables already match dataset counts,
+    # and never touches user, cart, or order data.
+    seed_on_startup: bool = True
 
     # --- Database ---
     # Local/test/fallback: sqlite+aiosqlite:///./cravegenie.db or postgresql+asyncpg://...
