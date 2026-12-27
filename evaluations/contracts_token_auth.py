@@ -97,6 +97,7 @@ async def _eval_token(c: Check, api: Api, dataset: Dataset) -> None:
 
 async def _browser_auth(c: Check, api: Api, dataset: Dataset) -> None:
     email = unique_eval_email()
+    # Synthetic test-only fixture password (not a real or historical credential).
     password = "Correct-Horse-Battery-9"
 
     def _cookie_headers(raw_token: str, *, origin: str | None = None) -> dict[str, str]:

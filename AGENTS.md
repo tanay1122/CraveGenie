@@ -6,14 +6,15 @@
 *Order Food from Any AI Assistant, Over MCP.*
 
 An AI-powered food ordering platform with three parts:
-1. **Commerce API + custom auth** — Python FastAPI + PostgreSQL/SQLAlchemy; normal-user signup/login/logout, profiles with optional address/coordinates, catalog, cart, order preview/confirmation, orders, and the evaluation-token endpoint. Authentication = **Argon2id** passwords + **opaque 256-bit bearer tokens** stored only as SHA-256 hashes.
+1. **Commerce API + custom auth** — Python FastAPI + SQLAlchemy (SQLite local default, Supabase PostgreSQL in production); normal-user signup/login/logout, profiles with optional address/coordinates, catalog, cart, order preview/confirmation, orders, and the evaluation-token endpoint. Authentication = **Argon2id** passwords + **opaque 256-bit bearer tokens** stored only as SHA-256 hashes.
 2. **Remote MCP server** — official Python MCP SDK, **Streamable HTTP at `/mcp`**, 8 mandatory tools, per-user bearer-token auth via the **same** token validator as REST.
 3. **Genie web app** — Next.js + TypeScript + Tailwind + LangGraph agent for conversational ordering; browser sessions use `HttpOnly; Secure; SameSite=Lax` cookies through a same-origin `/api/*` rewrite proxy.
 
 ## Current status
 
-- **Phase 1 (analysis & architecture) is complete**, including the final authentication/architecture review and dataset re-verification addendum (`docs/DATASET_ANALYSIS.md` §13). Docs exist; no backend/frontend code has been written.
-- **Do not start implementing** backend or frontend until the human approves the 11 pending decisions listed in `docs/ARCHITECTURE.md` §12.
+- **Implemented, tested, and deployed (verified 2026-12-27).** Live frontend: <https://crave-genie.vercel.app/> (Vercel). Live backend + MCP: <https://cravegenie-api-nwy6.onrender.com/> with Streamable HTTP at `/mcp` (Render, `render.yaml`). Database: Supabase PostgreSQL via `DATABASE_URL`.
+- Backend `pytest -q`: **221 passed**. Production evaluation: **69/69 (100%)** against the live Render backend (`evaluations/reports/latest.md`, `latest.json`). Frontend `npx tsc --noEmit`, `npm run lint`, `npm run build` pass.
+- The 11 Phase-1 decisions in `docs/ARCHITECTURE.md` §12 are implemented, locally verified, and live-verified; the earlier approval gate is **closed**. The AWS Amplify planning notes in `docs/ARCHITECTURE.md` §10.4 are retained only as an unused historical alternative (`frontend/amplify.jsonc` and `AMPLIFY_DB_*` are not used in production).
 
 ## Read these first
 
@@ -47,7 +48,7 @@ An AI-powered food ordering platform with three parts:
 - **Token validation on every protected request** (REST, `/api/chat`, `/mcp`, all 8 tools, Genie operations): hash → lookup → reject missing/expired (`expires_at <= now()`) /revoked (`revoked_at IS NOT NULL`) → load user. Raw tokens, `Authorization`, `Cookie`, passwords are never logged or placed in reports.
 - **Identity comes only from the validated token/cookie.** Never trust a user id from the frontend, LLM, query string, body, or MCP tool argument. No endpoint or MCP tool accepts `user_id`/`owner_id`.
 - **Browser sessions:** `POST /api/auth/signup` and `POST /api/auth/login` set an `HttpOnly; Secure; SameSite=Lax; Path=/` cookie (first-party via Next.js same-origin `rewrites` → `BACKEND_URL`). Frontend JS never sees/stores tokens (`localStorage`/`sessionStorage` forbidden); signup/login response bodies contain no raw token. `POST /api/auth/logout` revokes the current token and clears the cookie. `/mcp` accepts **only** `Authorization: Bearer`.
-- Planned endpoints: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me`, `POST /api/eval/token`.
+- Implemented endpoints: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me`, `POST /api/eval/token` (plus catalog, cart, order, chat/SSE, preferences/reorder, and health routes).
 - Profile fields: `name`, `email`, `password_hash`, optional `address` (stored text only; **never geocoded**), optional `lat`+`lng` (both-or-neither, range-checked, never fabricated), `city` (trimmed free text, not an enum), `diet`, `allergens` (normalized lowercase strings), `budget` (int > 0 or `NULL` = no cap for password users).
 
 ### Eval token contract (exact — do not rename/remove fields or add mandatory fields)
@@ -81,42 +82,48 @@ An AI-powered food ordering platform with three parts:
 - Modular monolith: `schemas` (contracts) → `services` (rules) → `api` / `mcp_server` / `agent` (adapters). No business logic in route handlers or MCP tool wrappers.
 - Money is `int` rupees; timestamps timezone-aware UTC; no floats for money.
 - Never commit secrets (`.env`, API keys, DB URLs, tokens). Keep `data/twiggy_genie_v1.zip` out of git.
-- Do not invent commands in docs/CI that do not exist; mark planned commands as planned until implemented.
-- Tests: `pytest` for backend; `evaluations/` holds the end-to-end suite (≥ 25 required, 95 cases planned per `docs/IMPLEMENTATION_PLAN.md` §4.3 + §4.6). Any bug fix in a domain rule needs a regression test.
+- Do not invent commands in docs/CI that do not exist; mark unverifiable/aspirational commands as planned rather than claiming they were run.
+- Tests: `pytest` for backend (221 tests across 17 modules); `evaluations/` holds the end-to-end suite (69 cases: contract 17, agent_ux 12, intent 40; the 95-case catalog in `docs/IMPLEMENTATION_PLAN.md` was a planning target). Any bug fix in a domain rule needs a regression test. No frontend automated test suite is committed; frontend checks are typecheck, lint, and production build.
 - Prefer small, typed, pure functions in `services/` so evaluations can assert them directly.
 
-## Planned commands (become real on Day 1–3; update this section when created)
+## Commands (implemented and verified)
 
 ```bash
-# backend (planned)
+# backend (SQLite local default)
 cd backend
-uv sync                                    # or: pip install -e ".[dev]"
+pip install -e ".[dev]"
 alembic upgrade head
 python scripts/seed.py
 uvicorn app.main:app --reload --port 8000
-pytest
+pytest -q
 
-# frontend (planned)
+# frontend (local dev and checks)
 cd frontend
 npm install
 npm run dev
+npx tsc --noEmit
+npm run lint
+npm run build
 
-# evaluations (planned)
-pytest evaluations -q
-python evaluations/run_evals.py --base-url "$EVAL_BASE_URL"
+# evaluations (run against a running backend; 69 cases)
+python evaluations/run_evals.py --base-url http://127.0.0.1:8001
+# live production target used for the final audit:
+python evaluations/run_evals.py --base-url https://cravegenie-api-nwy6.onrender.com --timeout 90
 ```
+
+Live URLs: frontend <https://crave-genie.vercel.app/>, backend <https://cravegenie-api-nwy6.onrender.com/>, MCP <https://cravegenie-api-nwy6.onrender.com/mcp>.
 
 ## Working style for agents
 
-- Follow the phase order in `docs/IMPLEMENTATION_PLAN.md`. Do not jump to bonus features (payments, images, streaming, etc.) before P0 requirements pass.
+- Implementation followed the phases in `docs/IMPLEMENTATION_PLAN.md`; all P0 requirements pass. Do not add bonus features (payments, images, etc.) without keeping the tests and evaluations green and updating docs/evidence.
 - Stay beginner-friendly in explanations: say *what* a piece does and *why*.
 - When something fails, fix the root cause; never weaken a safety check or a test assertion to make a test pass.
 - When dataset facts are needed, read/measure the actual files — do not trust memory or the README alone (README has known discrepancies; see `docs/DATASET_ANALYSIS.md` §10 and §13).
-- Deployment target: **Vercel** (frontend, Hobby $0) + **Railway Hobby** $5/mo (FastAPI + MCP, one service, always-on; preferred subject to re-verifying pricing/limits on deploy day) + **Supabase PostgreSQL** (Free $0 has a 1-week-inactivity pause caveat; Pro from $25/mo). **Render** (paid compute from ~$7/mo; free tier sleeps) is the documented fallback. Never claim hosting is completely free. Production seed must come from the JSON files.
+- Deployment (live, verified 2026-12-27): **Vercel** serves the frontend; **Render** runs one FastAPI + MCP web service from `render.yaml` (currently configured as a free web service — may sleep/cold-start when idle); **Supabase PostgreSQL** stores all data via the `DATABASE_URL` Render secret (Supabase Free can pause projects after inactivity). No provider is completely free and pricing/limits change — recheck before relying on them. `frontend/amplify.jsonc`, `AMPLIFY_DB_*`, and the `AmplifyTokenProvider` path are unused historical alternatives, not the active deployment. Production seed must come from the JSON files; `SEED_ON_STARTUP=true` and `alembic upgrade head` in `render.yaml` handle schema and seeding.
 
-## Approval gate
+## Approval gate (closed — all 11 decisions implemented and live-verified)
 
-Phase 1 ends here. Before Phase 2 (implementation), get explicit approval on the 11 open decisions in `docs/ARCHITECTURE.md` §12:
+Phase 1 ended with the 11 decisions below. As of 2026-12-27 they are **implemented, tested, and deployed** (verified locally and against production); do not re-open the gate or revert these rules without explicit approval, updated docs, and passing tests/evaluations.
 
 1. Empty `allergens` = unknown (blocked for allergic users, never "verified allergen-free"); unrecognized/custom profile allergens → `ALLERGEN_UNVERIFIABLE`.
 2. `jain` = veg + `jain_friendly`; `eggetarian` = veg + egg.
@@ -127,5 +134,5 @@ Phase 1 ends here. Before Phase 2 (implementation), get explicit approval on the
 7. Single-restaurant cart; `replace_cart=true` only after explicit user consent; profile policy changes revalidate cart without silently deleting items.
 8. City is a search default, not a hard ordering block; unsupported city → graceful empty results (`city_supported: false`).
 9. Lifecycle simulation milestones 30/90/180/300 s (configurable).
-10. Deployment (pricing verified 2026-12-23; recheck on deploy day): Railway Hobby $5/mo preferred (always-on, subject to verification), Render fallback (paid compute for reliability), Vercel Hobby $0, Supabase Free with pause caveat / Pro option.
-11. Browser auth: signup/login set `HttpOnly; Secure; SameSite=Lax` cookie via same-origin Vercel rewrites (never exposed to JS); bearer tokens for MCP/scripts/eval.
+10. Deployment (decided and live 2026-12-27): **Vercel** frontend (<https://crave-genie.vercel.app/>), **Render** FastAPI + MCP service (`render.yaml`, free web plan; <https://cravegenie-api-nwy6.onrender.com/>), **Supabase PostgreSQL** via `DATABASE_URL`. Earlier Amplify/Railway alternatives are historical and unused; no provider is claimed completely free (Render cold starts, Supabase Free inactivity pause; recheck pricing/limits).
+11. Browser auth: signup/login set `HttpOnly; Secure; SameSite=Lax` cookie via same-origin Vercel rewrites (never exposed to JS); bearer tokens for MCP/scripts/eval. Verified live through the Vercel proxy; `/mcp` is called directly on Render with `Authorization: Bearer`.

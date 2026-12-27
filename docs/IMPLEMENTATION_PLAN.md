@@ -1,6 +1,7 @@
 # CraveGenie — Implementation Plan & Evaluation Strategy
 
-> **Status:** Phase 1 planning — **implementation has not started**. This plan assumes the decisions in `docs/ARCHITECTURE.md` §12 are approved.
+> **Historical planning document (superseded 2026-12-27).** Implementation, testing, and deployment are complete; the approval gate is closed and this 3-day plan is retained for historical reference only. Current status, commands, and verified results are in [`README.md`](../README.md), [`docs/ARCHITECTURE.md`](ARCHITECTURE.md), and [`AGENTS.md`](../AGENTS.md). The live deployment is **Vercel** (frontend) + **Render** (FastAPI + MCP, `render.yaml`) + **Supabase PostgreSQL** via `DATABASE_URL`; AWS Amplify Hosting / Amplify Managed PostgreSQL notes below were not used. The evaluation suite has 69 cases (contract 17, agent_ux 12, intent 40), passing 69/69 locally and against live production.
+> **Original planning status:** Phase 1 planning assumed the decisions in `docs/ARCHITECTURE.md` §12; those 11 decisions are now implemented and live-verified.
 > **Rule:** mandatory scoring requirements first (P0), bonus features only after P0 is deployed and tested.
 
 ---

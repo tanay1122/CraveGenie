@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26T11:02:27Z",
-  "base_url": "http://127.0.0.1:8001",
+  "generated_at": "2026-12-27T10:09:04Z",
+  "base_url": "https://cravegenie-api-nwy6.onrender.com",
   "runner": "evaluations/run_evals.py",
   "summary": {
     "total_cases": 69,
@@ -11,7 +11,7 @@
     "constraint_violations": 0,
     "avg_tool_calls": 2.725,
     "avg_tool_calls_with_trace": 4.585,
-    "avg_latency_ms": 527.47,
+    "avg_latency_ms": 2418.3,
     "total_cost_usd": 0.0,
     "avg_cost_per_case_usd": 0.0,
     "cost_model": "deterministic LangGraph planner (no external LLM calls)",
@@ -20,7 +20,7 @@
         "total": 17,
         "passed": 17,
         "failed": 0,
-        "avg_latency_ms": 770.86,
+        "avg_latency_ms": 6925.25,
         "avg_tool_calls": 6.118,
         "pass_rate": 1.0
       },
@@ -28,7 +28,7 @@
         "total": 12,
         "passed": 12,
         "failed": 0,
-        "avg_latency_ms": 628.82,
+        "avg_latency_ms": 1647.38,
         "avg_tool_calls": 0.0,
         "pass_rate": 1.0
       },
@@ -36,13 +36,13 @@
         "total": 40,
         "passed": 40,
         "failed": 0,
-        "avg_latency_ms": 393.63,
+        "avg_latency_ms": 734.12,
         "avg_tool_calls": 2.1,
         "pass_rate": 1.0
       }
     }
   },
-  "duration_ms": 38031.63,
+  "duration_ms": 202958.05,
   "secrets_redacted": true,
   "results": [
     {
@@ -56,7 +56,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 124.81,
+      "latency_ms": 4989.46,
       "cost_usd": 0.0,
       "details": {
         "token_length": 43,
@@ -76,7 +76,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 806.84,
+      "latency_ms": 7035.55,
       "cost_usd": 0.0,
       "details": {
         "signup_cookie_hardened": true
@@ -93,7 +93,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 415.3,
+      "latency_ms": 4016.02,
       "cost_usd": 0.0,
       "details": {
         "denied_gateway_cases": 9
@@ -110,7 +110,7 @@
       "constraint_violations": [],
       "tool_calls": 11,
       "turns": 0,
-      "latency_ms": 549.54,
+      "latency_ms": 5325.76,
       "cost_usd": 0.0,
       "details": {
         "order_flow": "search>menu>add>view>preview>place>track>cancel"
@@ -127,7 +127,7 @@
       "constraint_violations": [],
       "tool_calls": 18,
       "turns": 0,
-      "latency_ms": 462.99,
+      "latency_ms": 5374.69,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -142,7 +142,7 @@
       "constraint_violations": [],
       "tool_calls": 11,
       "turns": 0,
-      "latency_ms": 2166.16,
+      "latency_ms": 12206.37,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -157,7 +157,7 @@
       "constraint_violations": [],
       "tool_calls": 13,
       "turns": 0,
-      "latency_ms": 1680.12,
+      "latency_ms": 11524.6,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -172,7 +172,7 @@
       "constraint_violations": [],
       "tool_calls": 27,
       "turns": 0,
-      "latency_ms": 1933.81,
+      "latency_ms": 19324.35,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -187,7 +187,7 @@
       "constraint_violations": [],
       "tool_calls": 15,
       "turns": 0,
-      "latency_ms": 1506.3,
+      "latency_ms": 17243.92,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -202,7 +202,7 @@
       "constraint_violations": [],
       "tool_calls": 7,
       "turns": 0,
-      "latency_ms": 976.01,
+      "latency_ms": 4951.66,
       "cost_usd": 0.0,
       "details": {
         "boundary_fixture": {
@@ -223,7 +223,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 189.36,
+      "latency_ms": 3887.57,
       "cost_usd": 0.0,
       "details": {
         "city_centroid_expected": {
@@ -251,7 +251,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 108.22,
+      "latency_ms": 1970.5,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -266,7 +266,7 @@
       "constraint_violations": [],
       "tool_calls": 2,
       "turns": 0,
-      "latency_ms": 722.4,
+      "latency_ms": 4921.89,
       "cost_usd": 0.0,
       "details": {
         "quarantined_restaurants": [
@@ -292,7 +292,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 244.57,
+      "latency_ms": 4216.42,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -307,10 +307,10 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 382.33,
+      "latency_ms": 6692.2,
       "cost_usd": 0.0,
       "details": {
-        "order_reused_for_prefs": "CG-L9DP1K"
+        "order_reused_for_prefs": "CG-S92S1K"
       }
     },
     {
@@ -324,7 +324,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 672.38,
+      "latency_ms": 2323.64,
       "cost_usd": 0.0,
       "details": {
         "chat_stream_sse_events": [
@@ -347,7 +347,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 0,
-      "latency_ms": 163.38,
+      "latency_ms": 1724.58,
       "cost_usd": 0.0,
       "details": {
         "order_stream_frames": [
@@ -367,7 +367,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 448.56,
+      "latency_ms": 1391.6,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -382,7 +382,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 4,
-      "latency_ms": 984.72,
+      "latency_ms": 1947.71,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -397,7 +397,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 857.33,
+      "latency_ms": 2130.38,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -412,7 +412,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 671.23,
+      "latency_ms": 2040.5,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -427,7 +427,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 268.0,
+      "latency_ms": 721.76,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -442,7 +442,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 178.21,
+      "latency_ms": 825.17,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -457,7 +457,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 681.67,
+      "latency_ms": 2337.5,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -472,7 +472,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 3,
-      "latency_ms": 679.33,
+      "latency_ms": 1530.85,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -487,7 +487,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 5,
-      "latency_ms": 1227.6,
+      "latency_ms": 2671.22,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -502,7 +502,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 2,
-      "latency_ms": 403.31,
+      "latency_ms": 1273.41,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -517,7 +517,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 4,
-      "latency_ms": 823.47,
+      "latency_ms": 1853.83,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -532,7 +532,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 322.4,
+      "latency_ms": 1044.59,
       "cost_usd": 0.0,
       "details": {}
     },
@@ -547,7 +547,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 508.64,
+      "latency_ms": 895.21,
       "cost_usd": 0.0,
       "details": {
         "intent": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -572,7 +572,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "Spicy pick: I've added 1 × Kadai Paneer (Regular) from Tadka Cafe 73. Total ₹272 (subtotal ₹272), estimated arrival about 24 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-W1XJTX is placed! 1 item(s) from Tadka Cafe 73, total ₹272, estimated arrival about 24 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "Spicy pick: I've added 1 × Kadai Paneer (Regular) from Tadka Cafe 73. Total ₹272 (subtotal ₹272), estimated arrival about 24 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-EG7WWZ is placed! 1 item(s) from Tadka Cafe 73, total ₹272, estimated arrival about 24 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -624,7 +624,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 550.43,
+      "latency_ms": 899.41,
       "cost_usd": 0.0,
       "details": {
         "intent": "get me a light jain lunch",
@@ -645,7 +645,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "A lighter pick: I've added 1 × Idli Sambar (Large) from Dosa Junction 98. Total ₹184 (subtotal ₹184), estimated arrival about 52 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-90RPHZ is placed! 1 item(s) from Dosa Junction 98, total ₹184, estimated arrival about 52 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "A lighter pick: I've added 1 × Idli Sambar (Large) from Dosa Junction 98. Total ₹184 (subtotal ₹184), estimated arrival about 52 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-J4P3V9 is placed! 1 item(s) from Dosa Junction 98, total ₹184, estimated arrival about 52 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -697,7 +697,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 450.06,
+      "latency_ms": 633.41,
       "cost_usd": 0.0,
       "details": {
         "intent": "I want prawn curry",
@@ -717,7 +717,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order prawn because your profile lists a shellfish allergy, and I won't risk an allergen conflict. I can't verify any prawn dish as safe for you from the dataset. Some safe options from real menu data: Egg Biryani (Large) (₹272) at Desi House 12, Egg Biryani (Regular) (₹286) at Grill Darbar 108. Would you like one of these?",
+        "reply_excerpt": "I can't order prawn because your profile lists a shellfish allergy, and I won't risk an allergen conflict. I can't verify any prawn dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Egg Biryani (Large) (₹272) at Desi House 12, Egg Biryani (Regular) (₹286) at Grill Darbar 108. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -748,7 +748,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 192.92,
+      "latency_ms": 295.07,
       "cost_usd": 0.0,
       "details": {
         "intent": "something nice",
@@ -791,7 +791,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 389.76,
+      "latency_ms": 822.42,
       "cost_usd": 0.0,
       "details": {
         "intent": "order 10 paneer biryanis for the office",
@@ -809,7 +809,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I couldn't find any safe paneer biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Would you like one of these?",
+        "reply_excerpt": "I couldn't find any safe paneer biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some options from real menu data that fit your diet and allergen filters: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -841,7 +841,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 262.28,
+      "latency_ms": 328.68,
       "cost_usd": 0.0,
       "details": {
         "intent": "order from Spice House 7, whatever they recommend",
@@ -887,7 +887,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 532.15,
+      "latency_ms": 893.05,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -911,7 +911,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Dabeli (Large) from Urban Junction 109. Total ₹92 (subtotal ₹92), estimated arrival about 20 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-FU3SGR is placed! 1 item(s) from Urban Junction 109, total ₹92, estimated arrival about 20 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Dabeli (Large) from Urban Junction 109. Total ₹92 (subtotal ₹92), estimated arrival about 20 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XWZAOM is placed! 1 item(s) from Urban Junction 109, total ₹92, estimated arrival about 20 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -963,7 +963,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 502.11,
+      "latency_ms": 918.67,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -983,7 +983,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total ₹572 (subtotal ₹572), estimated arrival about 43 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-YML3MC is placed! 2 item(s) from Tiffin Co 116, total ₹572, estimated arrival about 43 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. Total ₹572 (subtotal ₹572), estimated arrival about 43 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-HUVU6S is placed! 2 item(s) from Tiffin Co 116, total ₹572, estimated arrival about 43 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1035,7 +1035,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 526.13,
+      "latency_ms": 871.82,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1058,7 +1058,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Tiffin Darbar 63. Total ₹187 (subtotal ₹187), estimated arrival about 30 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-KTP8JU is placed! 1 item(s) from Tiffin Darbar 63, total ₹187, estimated arrival about 30 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Tiffin Darbar 63. Total ₹187 (subtotal ₹187), estimated arrival about 30 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-K6IY9T is placed! 1 item(s) from Tiffin Darbar 63, total ₹187, estimated arrival about 30 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1110,7 +1110,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 341.43,
+      "latency_ms": 569.7,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1130,7 +1130,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No Chinese restaurants are available in Hyderabad in our dataset. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹286) at Masala Point 100, Rava Upma (Combo) (₹409) at Tiffin Hub 10. Would you like one of these?",
+        "reply_excerpt": "No Chinese restaurants are available in Hyderabad in our dataset. Some options from real menu data that fit your diet and allergen filters: Veg Dum Biryani (Combo) (₹286) at Masala Point 100, Rava Upma (Combo) (₹409) at Tiffin Hub 10. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1161,7 +1161,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 157.64,
+      "latency_ms": 254.18,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -1204,7 +1204,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 413.1,
+      "latency_ms": 587.39,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -1224,7 +1224,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Crab Masala (₹494) at Biryani Cafe 72. Would you like one of these?",
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Crab Masala (₹494) at Biryani Cafe 72. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1255,7 +1255,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 554.73,
+      "latency_ms": 889.11,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -1278,7 +1278,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Fruit Custard from Desi Cafe 55. Total ₹100 (subtotal ₹100), estimated arrival about 37 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-5BASAU is placed! 1 item(s) from Desi Cafe 55, total ₹100, estimated arrival about 37 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Fruit Custard from Desi Cafe 55. Total ₹100 (subtotal ₹100), estimated arrival about 37 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-5LU9HA is placed! 1 item(s) from Desi Cafe 55, total ₹100, estimated arrival about 37 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1330,7 +1330,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 505.71,
+      "latency_ms": 966.33,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -1354,7 +1354,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Cafe 68. Total ₹184 (subtotal ₹184), estimated arrival about 35 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-JX8FD2 is placed! 1 item(s) from Masala Cafe 68, total ₹184, estimated arrival about 35 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Cafe 68. Total ₹184 (subtotal ₹184), estimated arrival about 35 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-AG5ET7 is placed! 1 item(s) from Masala Cafe 68, total ₹184, estimated arrival about 35 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1406,7 +1406,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 401.99,
+      "latency_ms": 762.79,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -1423,7 +1423,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I couldn't find any safe chicken biryani option in Delhi that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Would you like one of these?",
+        "reply_excerpt": "I couldn't find any safe chicken biryani option in Delhi that fits your diet and allergy profile, so I won't substitute something unsafe. Some options from real menu data that fit your diet and allergen filters: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1454,7 +1454,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 547.92,
+      "latency_ms": 944.73,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1477,7 +1477,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Quinoa Salad from Tadka House 106. Total ₹483 (subtotal ₹483), estimated arrival about 32 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-OYSBVU is placed! 1 item(s) from Tadka House 106, total ₹483, estimated arrival about 32 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Tadka House 106. Total ₹483 (subtotal ₹483), estimated arrival about 32 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-MFOCDS is placed! 1 item(s) from Tadka House 106, total ₹483, estimated arrival about 32 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1529,7 +1529,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 310.95,
+      "latency_ms": 737.35,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1549,7 +1549,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No safe Chinese dishes are available in Pune for your diet and allergy profile. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Vada Pav (₹92) at Dosa Darbar 101. Would you like one of these?",
+        "reply_excerpt": "No safe Chinese dishes are available in Pune for your diet and allergy profile. Some options from real menu data that fit your diet and allergen filters: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Vada Pav (₹92) at Dosa Darbar 101. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1580,7 +1580,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 132.53,
+      "latency_ms": 285.41,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -1623,7 +1623,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 390.78,
+      "latency_ms": 594.12,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -1643,7 +1643,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Would you like one of these?",
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1674,7 +1674,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 322.99,
+      "latency_ms": 1441.99,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -1694,7 +1694,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No Desserts restaurants are available in Mumbai in our dataset. Some safe options from real menu data: Pani Puri (₹136) at Spice Point 50, Pav Bhaji (₹136) at Spice Point 50. Would you like one of these?",
+        "reply_excerpt": "No Desserts restaurants are available in Mumbai in our dataset. Some options from real menu data that fit your diet and allergen filters: Pani Puri (₹136) at Spice Point 50, Pav Bhaji (₹136) at Spice Point 50. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1725,7 +1725,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 600.8,
+      "latency_ms": 891.06,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -1749,7 +1749,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Pani Puri from Dragon Kitchen 69. Total ₹143 (subtotal ₹143), estimated arrival about 21 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-EGFFWI is placed! 1 item(s) from Dragon Kitchen 69, total ₹143, estimated arrival about 21 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Pani Puri from Dragon Kitchen 69. Total ₹143 (subtotal ₹143), estimated arrival about 21 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-ZOR55D is placed! 1 item(s) from Dragon Kitchen 69, total ₹143, estimated arrival about 21 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1801,7 +1801,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 521.29,
+      "latency_ms": 1001.56,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -1821,7 +1821,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818 (subtotal ₹818), estimated arrival about 54 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-NLPRCW is placed! 2 item(s) from Urban Express 28, total ₹818, estimated arrival about 54 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Urban Express 28. Total ₹818 (subtotal ₹818), estimated arrival about 54 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-FZT77K is placed! 2 item(s) from Urban Express 28, total ₹818, estimated arrival about 54 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1873,7 +1873,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 530.33,
+      "latency_ms": 921.53,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -1896,7 +1896,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai from Chaat Point 23. Total ₹126 (subtotal ₹126), estimated arrival about 45 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-ALGDR6 is placed! 1 item(s) from Chaat Point 23, total ₹126, estimated arrival about 45 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai from Chaat Point 23. Total ₹126 (subtotal ₹126), estimated arrival about 45 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-OCI74K is placed! 1 item(s) from Chaat Point 23, total ₹126, estimated arrival about 45 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -1948,7 +1948,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 350.5,
+      "latency_ms": 644.02,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -1968,7 +1968,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No safe Chinese dishes are available in Chennai for your diet and allergy profile. Some safe options from real menu data: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Quinoa Salad (₹338) at Green Express 30. Would you like one of these?",
+        "reply_excerpt": "No safe Chinese dishes are available in Chennai for your diet and allergy profile. Some options from real menu data that fit your diet and allergen filters: Veg Thali (Coastal) (Combo) (₹395) at Biryani Cafe 72, Quinoa Salad (₹338) at Green Express 30. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -1999,7 +1999,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 150.86,
+      "latency_ms": 237.93,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2042,7 +2042,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 380.22,
+      "latency_ms": 652.3,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -2062,7 +2062,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Manchurian (Regular) (₹228) at Chaat Darbar 92. Would you like one of these?",
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Manchurian (Regular) (₹228) at Chaat Darbar 92. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2093,7 +2093,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 516.95,
+      "latency_ms": 968.59,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -2116,7 +2116,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Gulab Jamun (Combo) from Sweet Co 111. Total ₹100 (subtotal ₹100), estimated arrival about 46 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-G82M0I is placed! 1 item(s) from Sweet Co 111, total ₹100, estimated arrival about 46 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Gulab Jamun (Combo) from Sweet Co 111. Total ₹100 (subtotal ₹100), estimated arrival about 46 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-2BV6J9 is placed! 1 item(s) from Sweet Co 111, total ₹100, estimated arrival about 46 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2168,7 +2168,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 498.88,
+      "latency_ms": 1069.8,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -2192,7 +2192,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Point 100. Total ₹286 (subtotal ₹286), estimated arrival about 22 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-7IJWDG is placed! 1 item(s) from Masala Point 100, total ₹286, estimated arrival about 22 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Veg Dum Biryani (Combo) from Masala Point 100. Total ₹286 (subtotal ₹286), estimated arrival about 22 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-NQHFDU is placed! 1 item(s) from Masala Point 100, total ₹286, estimated arrival about 22 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2244,7 +2244,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 401.74,
+      "latency_ms": 775.26,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -2261,7 +2261,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I couldn't find any safe chicken biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some safe options from real menu data: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Would you like one of these?",
+        "reply_excerpt": "I couldn't find any safe chicken biryani option in Pune that fits your diet and allergy profile, so I won't substitute something unsafe. Some options from real menu data that fit your diet and allergen filters: Gulab Jamun (Regular) (₹151) at Chaat Point 23, Schezwan Fried Rice (Combo) (₹231) at Grill Cafe 59. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2292,7 +2292,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 461.95,
+      "latency_ms": 974.86,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -2315,7 +2315,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Quinoa Salad from Green Express 30. Total ₹338 (subtotal ₹338), estimated arrival about 26 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-4TQ1ZA is placed! 1 item(s) from Green Express 30, total ₹338, estimated arrival about 26 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Quinoa Salad from Green Express 30. Total ₹338 (subtotal ₹338), estimated arrival about 26 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-NEGOA4 is placed! 1 item(s) from Green Express 30, total ₹338, estimated arrival about 26 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2367,7 +2367,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 319.84,
+      "latency_ms": 757.46,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -2387,7 +2387,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No safe Chinese dishes are available in Bengaluru for your diet and allergy profile. Some safe options from real menu data: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Would you like one of these?",
+        "reply_excerpt": "No safe Chinese dishes are available in Bengaluru for your diet and allergy profile. Some options from real menu data that fit your diet and allergen filters: Rasmalai (Large) (₹124) at Biryani Express 31, Dabeli (Large) (₹92) at Urban Junction 109. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2418,7 +2418,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 130.23,
+      "latency_ms": 280.37,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2461,7 +2461,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 440.89,
+      "latency_ms": 681.04,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -2481,7 +2481,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Would you like one of these?",
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Pav Bhaji (Regular) (₹92) at Dosa Cafe 21, Aloo Paratha (Large) (₹341) at Dragon Express 9. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2512,7 +2512,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 166.63,
+      "latency_ms": 564.66,
       "cost_usd": 0.0,
       "details": {
         "intent": "a dessert under 150",
@@ -2532,7 +2532,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No Desserts restaurants are available in Hyderabad in our dataset. Would you like to try a different cuisine, budget, or city?",
+        "reply_excerpt": "No Desserts restaurants are available in Hyderabad in our dataset. I couldn't find any qualifying alternatives within your ₹150 budget that match your diet and allergen filters. Would you like to try a different cuisine, budget, or city?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2560,7 +2560,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 475.86,
+      "latency_ms": 863.5,
       "cost_usd": 0.0,
       "details": {
         "intent": "a vegetarian dinner without dairy under 350",
@@ -2584,7 +2584,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Schezwan Fried Rice (Combo) from Grill Cafe 59. Total ₹231 (subtotal ₹231), estimated arrival about 49 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-C8I0YU is placed! 1 item(s) from Grill Cafe 59, total ₹231, estimated arrival about 49 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Schezwan Fried Rice (Combo) from Grill Cafe 59. Total ₹231 (subtotal ₹231), estimated arrival about 49 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-3BNGRO is placed! 1 item(s) from Grill Cafe 59, total ₹231, estimated arrival about 49 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2636,7 +2636,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 477.9,
+      "latency_ms": 945.88,
       "cost_usd": 0.0,
       "details": {
         "intent": "chicken biryani for two",
@@ -2656,7 +2656,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456 (subtotal ₹456), estimated arrival about 50 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-O9RDXK is placed! 2 item(s) from Sweet Kitchen 36, total ₹456, estimated arrival about 50 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36. Total ₹456 (subtotal ₹456), estimated arrival about 50 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-TD3EGE is placed! 2 item(s) from Sweet Kitchen 36, total ₹456, estimated arrival about 50 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2708,7 +2708,7 @@
       "constraint_violations": [],
       "tool_calls": 4,
       "turns": 2,
-      "latency_ms": 463.1,
+      "latency_ms": 914.22,
       "cost_usd": 0.0,
       "details": {
         "intent": "jain food, gluten free",
@@ -2731,7 +2731,7 @@
           "preview_order",
           "place_order"
         ],
-        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Biryani Express 31. Total ₹124 (subtotal ₹124), estimated arrival about 34 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-XKTEJ6 is placed! 1 item(s) from Biryani Express 31, total ₹124, estimated arrival about 34 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
+        "reply_excerpt": "I've added 1 × Rasmalai (Large) from Biryani Express 31. Total ₹124 (subtotal ₹124), estimated arrival about 34 min. Shall I place this order? Reply 'yes' to confirm, or tell me what to change.\nOrder CG-I1DP2Z is placed! 1 item(s) from Biryani Express 31, total ₹124, estimated arrival about 34 min. Say 'track my order' to follow it, or 'cancel order' while it's still early.",
         "ui_event_types": [
           "cart",
           "preview",
@@ -2783,7 +2783,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 314.4,
+      "latency_ms": 765.27,
       "cost_usd": 0.0,
       "details": {
         "intent": "chinese food, I am allergic to soy",
@@ -2803,7 +2803,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "No safe Chinese dishes are available in Mumbai for your diet and allergy profile. Some safe options from real menu data: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Dum Biryani (₹231) at Masala Cafe 68. Would you like one of these?",
+        "reply_excerpt": "No safe Chinese dishes are available in Mumbai for your diet and allergy profile. Some options from real menu data that fit your diet and allergen filters: Veg Dum Biryani (Combo) (₹184) at Masala Cafe 68, Veg Dum Biryani (₹231) at Masala Cafe 68. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
@@ -2834,7 +2834,7 @@
       "constraint_violations": [],
       "tool_calls": 0,
       "turns": 1,
-      "latency_ms": 112.73,
+      "latency_ms": 246.06,
       "cost_usd": 0.0,
       "details": {
         "intent": "make it two",
@@ -2877,7 +2877,7 @@
       "constraint_violations": [],
       "tool_calls": 1,
       "turns": 1,
-      "latency_ms": 435.95,
+      "latency_ms": 618.73,
       "cost_usd": 0.0,
       "details": {
         "intent": "egg fried rice please",
@@ -2897,7 +2897,7 @@
         "tool_names": [
           "search_dishes"
         ],
-        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some safe options from real menu data: Crab Masala (Large) (₹395) at Spice Kitchen 16, Crab Masala (Special) (₹592) at Spice Kitchen 16. Would you like one of these?",
+        "reply_excerpt": "I can't order egg because your profile lists a egg allergy, and I won't risk an allergen conflict. I can't verify any egg dish as safe for you from the dataset. Some options from real menu data that fit your diet and allergen filters: Crab Masala (Large) (₹395) at Spice Kitchen 16, Crab Masala (Special) (₹592) at Spice Kitchen 16. Please confirm allergen details with the restaurant before ordering. Would you like one of these?",
         "ui_event_types": [],
         "observed_item_ids": [],
         "observed_totals": [
