@@ -32,6 +32,7 @@ from ..schemas import (
     AddToCartInput,
     GetMenuInput,
     PlaceOrderInput,
+    RecommendedDish,
     ReorderRequest,
     SearchRestaurantsInput,
 )
@@ -55,6 +56,9 @@ def _blank_session() -> dict[str, Any]:
         "last_dish_name": None,
         "last_order_id": None,
         "history": [],
+        # Conversation context for option-first discovery and follow-up refinements.
+        "context": None,
+        "cart_focus": False,
     }
 
 
@@ -96,7 +100,11 @@ _STOPWORDS = {
     "peanut", "peanuts", "groundnut", "groundnuts", "dairy", "gluten", "soy", "soya", "shellfish",
     "tree_nut", "treenut", "chinese", "dessert", "desserts", "sweet", "sweets", "healthy",
     "seafood", "street", "north", "south", "indian", "delivery", "deliver", "near", "nearby",
-    "around",
+    "around", "hungry", "starving", "famished", "craving", "cravings", "crave", "mood",
+    "cheaper", "cheap", "affordable", "inexpensive", "suggest", "suggestion", "suggestions",
+    "recommendation", "recommendations", "decide", "choose", "picks", "browse",
+    "display", "help", "eat", "having", "grab", "tonight",
+    "today", "later", "right", "all", "remaining", "results", "result", "matches", "match",
 }
 # (Kept explicit above so tokens like "egg", "biryani", "paneer" remain searchable dish words.)
 
@@ -340,6 +348,173 @@ def _is_replace_cart_confirmation(text: str) -> bool:
     return bool(re.search(r"\breplace\s+(?:the\s+|my\s+)?cart\b", text))
 
 
+def _is_show_all_options(text: str) -> bool:
+    """Follow-up asking for the rest of the current result set."""
+    return bool(
+        re.search(
+            r"\b(?:show|see|list|view|display)?\s*(?:me\s+)?(?:all|the rest of|other|more|remaining)\s+"
+            r"(?:the\s+)?(?:options?|results?|choices?|matches|dishes)\b",
+            text,
+        )
+        or text.strip() in {"all options", "all results", "other options", "more options", "show options", "options"}
+        or re.search(r"\bwhat else(?:\s+(?:do you have|is there|have you got))?\b", text)
+    )
+
+
+def _is_cheaper_request(text: str) -> bool:
+    return bool(
+        re.search(r"\b(?:cheaper|lower[- ]priced|less\s+expensive|more\s+affordable|budget[- ]friendly)\b", text)
+        or re.search(r"\b(?:too\s+expensive|costs?\s+too\s+much|price\s+too\s+high)\b", text)
+    )
+
+
+def _is_other_restaurants(text: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(?:any\s+)?(?:other|more|different|another|alternative)\s+(?:restaurants?|places?|options?)\b"
+            r"|\brestaurants?\s+(?:other|else|different)\b"
+            r"|\bwhat\s+other\s+restaurants?\b"
+            r"|\b(?:show|list|see|view|display)\s+(?:me\s+)?all\s+(?:the\s+)?restaurants?\b",
+            text,
+        )
+        or text.strip()
+        in {"other restaurants", "any other restaurants", "more restaurants", "different restaurants", "all restaurants"}
+    )
+
+
+def _find_meal(text: str) -> str | None:
+    for word in ("breakfast", "lunch", "dinner", "snack"):
+        if re.search(rf"\b{word}\b", text):
+            return word
+    return None
+
+
+def _has_any_food_constraint(text: str) -> bool:
+    return bool(
+        _find_meal(text)
+        or "spic" in text
+        or "light" in text
+        or "healthy" in text
+        or _extract_budget(text) is not None
+        or _extract_max_eta(text) is not None
+        or _find_cuisine(text) is not None
+    )
+
+
+def _is_explicit_order(text: str) -> bool:
+    """Wording that signals the user wants us to act/order right away (legacy direct flow)."""
+    return bool(
+        re.search(
+            r"\b(?:order|ordering)\b"
+            r"|\b(?:get|bring|send|fetch)\s+me\b"
+            r"|\b(?:i\s+want|i'd\s+like|i\s+would\s+like|i'll\s+have|i\s+will\s+have|"
+            r"can\s+i\s+get|could\s+i\s+get|can\s+you\s+get|could\s+you\s+get|give\s+me)\b"
+            r"|\badd\s+.+\s+(?:to|in|into)\s+(?:my\s+|the\s+)?cart\b",
+            text,
+        )
+    )
+
+
+def _wants_discovery(text: str) -> bool:
+    """True for browsing/recommendation phrasing that should not mutate the cart."""
+    if re.search(r"\b(?:want|like|wanna)\s+to\s+(?:see|view|browse|know|explore)\b", text):
+        return True
+    if re.search(
+        r"\b(?:what\s+(?:should|can|could)\s+i\s+(?:eat|have|order|get)|"
+        r"what\s+to\s+(?:eat|have|order|get)|surprise\s+me|"
+        r"(?:you|genie)\s+(?:pick|choose|decide)|dealer'?s\s+choice)\b",
+        text,
+    ):
+        return True
+    if re.search(r"\b(?:craving|crave|feel\s+like|in\s+the\s+mood\s+for|looking\s+for|look\s+for)\b", text):
+        return True
+    if re.search(r"\b(?:want|need)\s+(?:some\s+|a\s+)?(?:dinner|lunch|breakfast|snack)\b", text):
+        return True
+    if _is_explicit_order(text):
+        return False
+    if re.search(r"\b(?:hungry|starving|famished)\b", text):
+        return True
+    if re.search(
+        r"\b(?:what\s+(?:should|can|could)\s+i\s+(?:eat|have|order|get)|what\s+do\s+you\s+(?:recommend|suggest|have)|"
+        r"what(?:'s| is| are)?\s+for\s+(?:breakfast|lunch|dinner|snack)|"
+        r"what(?:'s| is| are)?\s+(?:good|available|on)|help\s+me\s+(?:find|choose|decide|pick))\b",
+        text,
+    ):
+        return True
+    if re.search(r"\b(?:recommend|suggest|recommendations?|suggestions?)\b", text):
+        return True
+    if re.search(r"\b(?:craving|crave|feel\s+like|looking\s+for|look\s+for)\b", text):
+        return True
+    # Any find/show/search/list/browse verb that is not about restaurants, the
+    # menu, or the cart is option-first discovery ("find biryani", "show dinner").
+    if re.search(r"\b(?:find|show|search|list|browse|display|see)\b", text):
+        return not bool(re.search(r"\b(?:restaurants?|places?|cart|menu)\b", text))
+    if re.search(
+        r"\b(?:dinner|lunch|breakfast|snack|food|meal)\s+(?:options?|ideas?|suggestions?|recommendations?)\b",
+        text,
+    ):
+        return True
+    # "something spicy", "something cheap", "anything light" etc. are discovery unless the
+    # user used an explicit order verb (handled above). Exact "something nice" stays ambiguous.
+    if re.search(
+        r"^(?:i\s+)?(?:want\s+|need\s+|am\s+in\s+the\s+mood\s+for\s+)?(?:something|anything)\s+"
+        r"(?:spicy|hot|light|healthy|cheap|cheaper|affordable|veg|vegetarian|jain|nonveg|indian|chinese|sweet)\b",
+        text,
+    ):
+        return True
+    # Bare meal words are a browsing request ("dinner?"), not an order.
+    if text.strip() in {"dinner", "lunch", "breakfast", "snack"}:
+        return True
+    return False
+
+
+def _parse_add_by_name(message: str) -> tuple[str, int] | None:
+    """Parse 'add <dish name> to my cart' style requests (not dish IDs)."""
+    cleaned = message.strip()
+    if re.search(r"\bD\d{4}\b", cleaned, re.IGNORECASE):
+        return None
+    m = re.search(
+        r"\b(?:add|put|throw|toss)\s+(.+?)\s+(?:to|in|into)\s+(?:my\s+|the\s+)?(?:cart|basket)\b",
+        cleaned,
+        re.IGNORECASE,
+    )
+    if not m:
+        return None
+    phrase = m.group(1).strip(" .,!?")
+    if not phrase:
+        return None
+    quantity = 1
+    qty_match = re.match(
+        r"^(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(.+)$", phrase, re.IGNORECASE
+    )
+    if qty_match:
+        tok = qty_match.group(1).lower()
+        if tok not in {"a", "an"}:
+            quantity = int(tok) if tok.isdigit() else _NUMBER_WORDS.get(tok, 1)
+            phrase = qty_match.group(2).strip()
+    phrase = re.sub(r"^(?:some|a|an)\s+", "", phrase, flags=re.IGNORECASE).strip()
+    phrase = re.sub(r"\s*(?:please|for me)$", "", phrase, flags=re.IGNORECASE).strip()
+    return (phrase, quantity) if phrase else None
+
+
+def _diet_label(diet: str) -> str:
+    return {
+        "veg": "vegetarian",
+        "jain": "Jain",
+        "eggetarian": "eggetarian",
+        "nonveg": "non-vegetarian",
+    }.get((diet or "").lower(), diet or "dietary")
+
+
+def _allergen_label(allergens: list[str]) -> str:
+    clean = [a.replace("_", " ") for a in sorted(set(allergens))]
+    if not clean:
+        return ""
+    if len(clean) == 1:
+        return clean[0]
+    return ", ".join(clean[:-1]) + " and " + clean[-1]
+
+
 # ---------------------------------------------------------------------------
 # Event/card builders and tool trace helpers
 # ---------------------------------------------------------------------------
@@ -430,6 +605,7 @@ def _activate_preview(sd: dict, preview, *, dish_id: str | None = None, dish_nam
     if dish_name is not None:
         sd["last_dish_name"] = dish_name
     sd["awaiting"] = None
+    sd["cart_focus"] = True
 
 
 def _edit_confirmation_reply(lead: str, preview) -> str:
@@ -658,6 +834,8 @@ async def _city_pool(session, user, allergens, city: str, settings: Settings):
 def _alternatives_text(pool, budget: int | None, max_eta: int | None, exclude_keywords: list[str]) -> str:
     alts = []
     for r, d in pool:
+        if not getattr(d, "safe_for_user", True):
+            continue
         low = d.name.lower()
         if any(k in low for k in exclude_keywords):
             continue
@@ -680,7 +858,18 @@ def _alternatives_text(pool, budget: int | None, max_eta: int | None, exclude_ke
     if not picked:
         return ""
     items = ", ".join(f"{d.name} (₹{d.price}) at {r.name}" for r, d in picked)
-    return f" Some safe options from real menu data: {items}. Would you like one of these?"
+    return (
+        f" Some options from real menu data that fit your diet and allergen filters: {items}. "
+        "Please confirm allergen details with the restaurant before ordering. Would you like one of these?"
+    )
+
+
+def _no_qualifying_alternatives_text(budget: int | None) -> str:
+    budget_note = f" within your ₹{budget} budget" if budget is not None else ""
+    return (
+        f" I couldn't find any qualifying alternatives{budget_note} "
+        "that match your diet and allergen filters."
+    )
 
 
 async def _resolve_alternatives(session, user, allergens, city: str, settings: Settings, budget, max_eta, exclude):
@@ -691,6 +880,359 @@ async def _resolve_alternatives(session, user, allergens, city: str, settings: S
     if not pool:
         return ""
     return _alternatives_text(pool, budget, max_eta, exclude)
+
+
+def _recommended_payload(r, d) -> dict:
+    return RecommendedDish(**d.model_dump(), restaurant_name=r.name, restaurant_cuisine=r.cuisine).model_dump(mode="json")
+
+
+def _filter_dish_pool(pool, spec: dict) -> list[tuple[Any, Any]]:
+    """Pure filter/sort over (restaurant, DishResult) pairs using a stored option spec."""
+    cuisine = (spec.get("cuisine") or "").strip().lower()
+    tokens = [t for t in (spec.get("tokens") or []) if t]
+    spicy = bool(spec.get("spicy"))
+    light = bool(spec.get("light"))
+    max_eta = spec.get("max_eta")
+    max_price = spec.get("max_price")
+    min_price = spec.get("min_price")
+    exclude_tokens = [t.lower() for t in (spec.get("exclude_tokens") or []) if t]
+    restaurant_id = spec.get("restaurant_id")
+    veg_only = bool(spec.get("veg_only"))
+    jain_only = bool(spec.get("jain_only"))
+    out: list[tuple[Any, Any]] = []
+    for r, d in pool:
+        if restaurant_id and r.id != restaurant_id:
+            continue
+        if cuisine and r.cuisine.lower() != cuisine:
+            continue
+        if veg_only and d.veg_type != "veg":
+            continue
+        if jain_only and not d.jain_friendly:
+            continue
+        nt = _name_tokens(d.name)
+        if tokens and not all(t in nt for t in tokens):
+            continue
+        if exclude_tokens and any(t in d.name.lower() for t in exclude_tokens):
+            continue
+        if spicy and d.spice_level < 3:
+            continue
+        if light and d.spice_level > 2:
+            continue
+        if max_eta is not None and d.eta_minutes > max_eta:
+            continue
+        if max_price is not None and d.price > max_price:
+            continue
+        if min_price is not None and d.price < min_price:
+            continue
+        out.append((r, d))
+    sort_mode = spec.get("sort") or "best"
+    if sort_mode == "price":
+        out.sort(key=lambda x: (x[1].price, -x[1].rating, -x[0].rating, x[1].id))
+    elif sort_mode == "light":
+        out.sort(key=lambda x: (x[1].spice_level, x[1].price, -x[0].rating, x[1].id))
+    else:
+        out.sort(key=lambda x: (-x[1].rating, -x[0].rating, x[1].price, x[1].id))
+    return out
+
+
+def _take_diverse_options(
+    candidates: list[tuple[Any, Any]], *, limit: int, exclude_ids: set[str] | None = None
+) -> list[tuple[Any, Any]]:
+    """Pick up to `limit` options, spreading across restaurants first."""
+    blocked = set(exclude_ids or ())
+    picked: list[tuple[Any, Any]] = []
+    used_restaurants: set[str] = set()
+    for r, d in candidates:
+        if d.id in blocked or r.id in used_restaurants:
+            continue
+        picked.append((r, d))
+        blocked.add(d.id)
+        used_restaurants.add(r.id)
+        if len(picked) >= limit:
+            return picked
+    for r, d in candidates:
+        if d.id in blocked:
+            continue
+        picked.append((r, d))
+        blocked.add(d.id)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def _recommendation_event(
+    results: list[dict],
+    *,
+    city_supported: bool = True,
+    supported_cities: list[str] | None = None,
+    title: str | None = None,
+    note: str | None = None,
+    total: int | None = None,
+) -> dict:
+    return {
+        "type": "recommended_dishes",
+        "data": {
+            "results": results,
+            "city_supported": city_supported,
+            "supported_cities": supported_cities if supported_cities is not None else list(DATASET_CITIES),
+            "title": title,
+            "note": note,
+            "total": total if total is not None else len(results),
+        },
+    }
+
+
+def _describe_option_scope(
+    spec: dict, city: str, *, meal: str | None = None, user=None, include_tokens: bool = True
+) -> str:
+    parts: list[str] = []
+    if spec.get("spicy"):
+        parts.append("spicy")
+    if spec.get("light"):
+        parts.append("lighter")
+    if spec.get("cuisine"):
+        cuisine = str(spec["cuisine"])
+        parts.append("dessert" if cuisine.lower() == "desserts" else cuisine)
+    if include_tokens and spec.get("tokens"):
+        parts.append(" ".join(str(t) for t in spec["tokens"]))
+    if spec.get("veg_only"):
+        parts.append("vegetarian")
+    if spec.get("jain_only"):
+        parts.append("Jain")
+    if meal:
+        parts.append(meal)
+    if not parts:
+        parts.append("safe")
+    parts.append("options")
+    text = f"{' '.join(parts)} in {city}"
+    cap = spec.get("max_price")
+    if cap is not None:
+        text += f" up to ₹{cap}"
+    if user is not None:
+        text += f" for your {_diet_label(user.diet)} profile"
+    return text
+
+
+def _context_label(spec: dict, city: str, meal: str | None) -> str:
+    parts: list[str] = []
+    if spec.get("cuisine"):
+        cuisine = str(spec["cuisine"])
+        parts.append("dessert" if cuisine.lower() == "desserts" else cuisine)
+    if spec.get("tokens"):
+        parts.append(" ".join(str(t) for t in spec["tokens"]))
+    if spec.get("spicy"):
+        parts.append("spicy")
+    if spec.get("light"):
+        parts.append("lighter")
+    if spec.get("veg_only"):
+        parts.append("vegetarian")
+    if spec.get("jain_only"):
+        parts.append("Jain")
+    if meal:
+        parts.append(meal)
+    if not parts:
+        parts.append("matching")
+    label = " ".join(parts) + f" dishes in {city}"
+    cap = spec.get("max_price")
+    if cap is not None:
+        label += f" up to ₹{cap}"
+    return label
+
+
+def _options_list_text(results: list[dict], limit: int = 4) -> str:
+    parts = []
+    for item in results[:limit]:
+        parts.append(
+            f"{item['name']} (₹{item['price']}, {item['restaurant_name']} · {item['restaurant_cuisine']})"
+        )
+    return "; ".join(parts)
+
+
+def _save_dish_context(
+    sd: dict,
+    *,
+    city: str,
+    meal: str | None,
+    spec: dict,
+    results: list[dict],
+    mode: str,
+    requested_budget: int | None,
+    note: str | None = None,
+    original_spec: dict | None = None,
+) -> None:
+    prev = sd.get("context") if isinstance(sd.get("context"), dict) else {}
+    keep_prev = prev.get("kind") == "dishes" and mode != "new" and prev.get("spec") == (original_spec or spec)
+    prev_shown = prev.get("shown_dish_ids", []) if keep_prev else []
+    shown_ids = list(prev_shown)
+    for item in results:
+        if item["id"] not in shown_ids:
+            shown_ids.append(item["id"])
+    prices = [item["price"] for item in results if isinstance(item.get("price"), int)]
+    shown_restaurants = list(prev.get("shown_restaurant_ids", [])) if keep_prev else []
+    for item in results:
+        rid = item.get("restaurant_id")
+        if rid and rid not in shown_restaurants:
+            shown_restaurants.append(rid)
+    min_price = min(prices) if prices else (prev.get("min_shown_price") if keep_prev else None)
+    sd["context"] = {
+        "kind": "dishes",
+        "city": city,
+        "meal": meal,
+        "spec": spec,
+        "original_spec": original_spec or spec,
+        "label": _context_label(original_spec or spec, city, meal),
+        "mode": mode,
+        "requested_budget": requested_budget,
+        "note": note,
+        "shown_dish_ids": shown_ids,
+        "shown_restaurant_ids": shown_restaurants,
+        "last_results": [
+            {
+                "id": item["id"],
+                "name": item["name"],
+                "price": item["price"],
+                "restaurant_id": item.get("restaurant_id"),
+                "restaurant_name": item.get("restaurant_name"),
+                "restaurant_cuisine": item.get("restaurant_cuisine"),
+            }
+            for item in results
+        ],
+        "min_shown_price": min_price,
+        "total_last": len(results),
+    }
+
+
+async def _present_option_results(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    *,
+    city: str,
+    meal: str | None,
+    original_spec: dict,
+    results_pairs: list[tuple[Any, Any]],
+    mode: str,
+    total_available: int,
+    requested_budget: int | None,
+    lead: str,
+    note: str | None = None,
+    limit: int = 4,
+    exclude_ids: set[str] | None = None,
+    sort: str | None = None,
+    append_shown: bool = True,
+    title: str | None = None,
+    next_step: str | None = None,
+) -> tuple[list[dict], str]:
+    """Build recommendation event + natural reply from already-filtered candidates."""
+    chosen = _take_diverse_options(results_pairs, limit=limit, exclude_ids=exclude_ids)
+    payload = [_recommended_payload(r, d) for r, d in chosen]
+    spec = dict(original_spec)
+    if sort:
+        spec["sort"] = sort
+    if append_shown:
+        _save_dish_context(
+            sd, city=city, meal=meal, spec=spec, results=payload, mode=mode,
+            requested_budget=requested_budget, note=note, original_spec=original_spec,
+        )
+    else:
+        prev = sd.get("context") if isinstance(sd.get("context"), dict) else {}
+        remainder_ids = list(prev.get("shown_dish_ids", [])) + [item["id"] for item in payload]
+        prev["shown_dish_ids"] = remainder_ids
+        for item in payload:
+            rid = item.get("restaurant_id")
+            if rid and rid not in prev.get("shown_restaurant_ids", []):
+                prev.setdefault("shown_restaurant_ids", []).append(rid)
+        prev["last_results"] = [
+            {
+                "id": item["id"], "name": item["name"], "price": item["price"],
+                "restaurant_id": item.get("restaurant_id"), "restaurant_name": item.get("restaurant_name"),
+                "restaurant_cuisine": item.get("restaurant_cuisine"),
+            }
+            for item in payload
+        ]
+        prices = [item["price"] for item in payload if isinstance(item.get("price"), int)]
+        previous_min = prev.get("min_shown_price")
+        mins = [p for p in (previous_min, min(prices) if prices else None) if isinstance(p, int)]
+        prev["min_shown_price"] = min(mins) if mins else None
+        sd["context"] = prev
+    sd["cart_focus"] = False
+    event = _recommendation_event(
+        payload,
+        title=title,
+        note=note,
+        total=total_available,
+    )
+    if not payload:
+        return [], lead
+    pieces: list[str] = [lead.strip()]
+    if total_available > len(payload):
+        pieces.append(f"Showing {len(payload)} of {total_available} matches.")
+    listing = _options_list_text(payload)
+    pieces.append(f"{listing}.")
+    tail = next_step if next_step is not None else (
+        "Tell me if you want one added (for example 'add <dish name> to my cart' — I'll preview before anything is placed), "
+        "or refine with 'something cheaper', 'show all options', or 'any other restaurants?'."
+    )
+    if tail.strip():
+        pieces.append(tail.strip())
+    reply = " ".join(p for p in pieces if p)
+    return [event], reply
+
+
+async def _load_city_full(session, user, allergens, city: str, settings: Settings):
+    """Return (restaurants, menus_by_restaurant_id) including unsafe dishes for diagnosis."""
+    restaurants = list(
+        (await session.execute(select(Restaurant).where(func.lower(Restaurant.city) == city.lower()))).scalars().all()
+    )
+    if not restaurants:
+        return None, None
+    location = await catalog_service.resolve_user_location(session, user)
+    if location is None:
+        raise AppError(
+            "LOCATION_UNAVAILABLE",
+            "I need a delivery location to estimate ETA. Set your profile city to one of the supported cities or add coordinates.",
+            {"supported_cities": list(DATASET_CITIES)},
+        )
+    menus = await catalog_service._load_city_menu(session, user, allergens, restaurants, location, settings)
+    return restaurants, menus
+
+
+def _safe_pool_from_menus(restaurants, menus) -> list[tuple[Any, Any]]:
+    pool: list[tuple[Any, Any]] = []
+    for r in restaurants:
+        if not r.is_open:
+            continue
+        for d in menus.get(r.id, []):
+            if d.safe_for_user:
+                pool.append((r, d))
+    return pool
+
+
+def _pick_alternative_pairs(
+    pool: list[tuple[Any, Any]], *, budget: int | None, tokens: list[str] | None = None, limit: int = 3
+) -> list[tuple[Any, Any]]:
+    tokens = [t for t in (tokens or []) if t]
+    affordable = [(r, d) for r, d in pool if budget is None or d.price <= budget]
+    if tokens:
+        similar = [(r, d) for r, d in affordable if all(t in _name_tokens(d.name) for t in tokens)]
+        if similar:
+            similar.sort(key=lambda x: (-x[1].rating, x[1].price, -x[0].rating, x[1].id))
+            return _take_diverse_options(similar, limit=limit)
+        partial = [(r, d) for r, d in affordable if any(t in _name_tokens(d.name) for t in tokens)]
+        if partial:
+            partial.sort(
+                key=lambda x: (
+                    -sum(1 for t in tokens if t in _name_tokens(x[1].name)),
+                    -x[1].rating,
+                    x[1].price,
+                    -x[0].rating,
+                    x[1].id,
+                )
+            )
+            return _take_diverse_options(partial, limit=limit)
+    affordable.sort(key=lambda x: (-x[1].rating, -x[0].rating, x[1].price, x[1].id))
+    return _take_diverse_options(affordable, limit=limit)
 
 
 async def _do_add_and_preview(
@@ -815,6 +1357,1454 @@ def _out(
         "place_token": place_token,
         "place_high_value": place_high_value,
     }
+
+
+# ---------------------------------------------------------------------------
+# Option-first discovery + conversational follow-ups
+# ---------------------------------------------------------------------------
+def _option_title(spec: dict, meal: str | None) -> str:
+    if spec.get("spicy"):
+        base = "Spicy"
+    elif spec.get("light"):
+        base = "Lighter"
+    elif spec.get("cuisine"):
+        cuisine = str(spec["cuisine"])
+        base = "Dessert" if cuisine.lower() == "desserts" else cuisine
+    elif spec.get("tokens"):
+        base = " ".join(str(t).title() for t in spec["tokens"])
+    else:
+        base = "Safe"
+    if meal:
+        base = f"{base} {meal}"
+    return f"{base} options"
+
+
+def _cart_remaining_budget(user, cart_view) -> int | None:
+    if user.budget is None:
+        return None
+    return max(0, int(user.budget) - int(cart_view.pricing.total))
+
+
+def _block_reason_for_dish(user, allergens: list[str], r, d) -> str:
+    if not r.is_open:
+        return f"{r.name} is currently closed, so I can't order from there"
+    if not d.diet_ok:
+        diet = (user.diet or "").lower()
+        if diet == "veg":
+            return "it contains meat or egg, which doesn't fit your vegetarian profile"
+        if diet == "jain":
+            if d.veg_type != "veg":
+                return "it contains meat or egg, which doesn't fit your Jain profile"
+            return "it isn't Jain-friendly, so it doesn't fit your Jain profile"
+        if diet == "eggetarian":
+            return "it contains meat, which doesn't fit your eggetarian profile"
+        return f"it doesn't fit your {_diet_label(user.diet)} profile"
+    if d.allergen_conflict:
+        listed = ", ".join(a.replace("_", " ") for a in d.allergen_conflict)
+        return f"it contains a declared allergen from your profile ({listed})"
+    if d.allergen_unverifiable:
+        custom = sorted(a for a in allergens if a not in DATASET_ALLERGENS)
+        return (
+            "your profile includes a custom allergen ("
+            + ", ".join(custom)
+            + ") that our dataset can't verify"
+        )
+    if d.allergen_unknown:
+        return (
+            "its allergen information is unknown in the dataset (no declared allergens), "
+            "so I can't confirm it is safe for your allergy profile"
+        )
+    return "it doesn't fit your dietary or allergy profile"
+
+
+def _token_profile_conflict_reason(user, allergens: list[str], tokens: list[str]) -> str:
+    if not tokens:
+        return ""
+    tok_set = set(tokens)
+    joined = " ".join(tokens)
+    meat_tokens = {
+        "chicken", "mutton", "beef", "pork", "fish", "prawn", "shrimp", "lamb", "meat",
+        "seafood", "crab", "lobster", "keema", "gosht",
+    }
+    egg_tokens = {"egg", "omelette", "omelet"}
+    diet = (user.diet or "").lower()
+    if tok_set & meat_tokens:
+        if diet == "veg":
+            return f"your vegetarian profile doesn't include meat dishes like {joined}"
+        if diet == "jain":
+            return f"your Jain profile doesn't include meat dishes like {joined}"
+        if diet == "eggetarian":
+            return f"your eggetarian profile doesn't include meat dishes like {joined}"
+    if tok_set & egg_tokens and diet in ("veg", "jain"):
+        return f"your {_diet_label(user.diet)} profile doesn't include egg dishes like {joined}"
+    known = set(allergens)
+    for tok in tokens:
+        for kw, allergen in _ALLERGEN_KEYWORDS.items():
+            if (tok == kw or tok == _stem(kw)) and allergen in known:
+                return (
+                    f"your profile lists a {allergen.replace('_', ' ')} allergy and {tok} dishes may conflict with it"
+                )
+    return ""
+
+
+def _save_restaurant_context(
+    sd: dict,
+    *,
+    city: str,
+    cuisine: str | None,
+    query: str | None,
+    open_only: bool,
+    results,
+    total: int,
+    city_supported: bool,
+    supported_cities: list[str],
+    shown_ids: list[str] | None = None,
+) -> None:
+    if shown_ids is None:
+        shown_ids = [r.id if hasattr(r, "id") else r["id"] for r in results]
+    sd["context"] = {
+        "kind": "restaurants",
+        "city": city,
+        "cuisine": cuisine,
+        "query": query,
+        "open_only": bool(open_only),
+        "shown_restaurant_ids": list(shown_ids),
+        "total": total,
+        "city_supported": bool(city_supported),
+        "supported_cities": list(supported_cities),
+    }
+    sd["cart_focus"] = False
+
+
+def _safe_alternative_offer(
+    sd: dict,
+    city: str,
+    safe_pool: list[tuple[Any, Any]],
+    tokens: list[str] | None,
+    budget: int | None,
+    *,
+    meal: str | None = None,
+    limit: int = 3,
+):
+    pairs = _pick_alternative_pairs(safe_pool, budget=budget, tokens=tokens, limit=limit)
+    if not pairs:
+        return None
+    payload = [_recommended_payload(r, d) for r, d in pairs]
+    spec: dict[str, Any] = {"sort": "best"}
+    if budget is not None:
+        spec["max_price"] = budget
+    _save_dish_context(
+        sd,
+        city=city,
+        meal=meal,
+        spec=spec,
+        results=payload,
+        mode="new",
+        requested_budget=budget,
+    )
+    sd["cart_focus"] = False
+    event = _recommendation_event(payload, title="Safe alternatives", total=len(payload))
+    listing = (
+        " Safe alternatives from open restaurants: "
+        + _options_list_text(payload)
+        + ". Nothing has been added to your cart — tell me 'add <dish name> to my cart' if you want one."
+    )
+    return [event], listing
+
+
+def _no_alternative_tail(safe_pool: list[tuple[Any, Any]], city: str, budget: int | None) -> str:
+    if not safe_pool:
+        return f" I couldn't find any safe alternatives for your profile in {city}."
+    if budget is not None:
+        cheapest = min(d.price for _, d in safe_pool)
+        if cheapest > budget:
+            return (
+                f" The lowest-priced safe option for your profile in {city} is ₹{cheapest}, "
+                f"above your ₹{budget} limit."
+            )
+    return ""
+
+
+async def _handle_discovery(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    text: str,
+    city: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    meal = _find_meal(text)
+    cuisine = _find_cuisine(message)
+    tokens = _food_tokens(message)
+    spicy = bool(re.search(r"\bspicy\b|\bhot\b", text))
+    light = "light" in text
+    max_eta = _extract_max_eta(message)
+    msg_budget = _extract_budget(message)
+    effective_budget = user.budget
+    if msg_budget is not None:
+        effective_budget = msg_budget if effective_budget is None else min(int(effective_budget), msg_budget)
+    requested_budget = effective_budget
+    veg_only = bool(re.search(r"\b(?:veg|vegetarian)\b", text)) and not re.search(r"\bnon\s*veg\b", text)
+    jain_only = bool(re.search(r"\bjain\b", text))
+
+    spec: dict[str, Any] = {}
+    if cuisine:
+        spec["cuisine"] = cuisine
+    if tokens:
+        spec["tokens"] = tokens
+    if spicy:
+        spec["spicy"] = True
+    if light:
+        spec["light"] = True
+    if max_eta is not None:
+        spec["max_eta"] = max_eta
+    if effective_budget is not None:
+        spec["max_price"] = effective_budget
+    if veg_only:
+        spec["veg_only"] = True
+    if jain_only:
+        spec["jain_only"] = True
+
+    search_args: dict[str, Any] = {
+        "city": city,
+        "cuisine": cuisine,
+        "query": " ".join(tokens) or None,
+        "budget": effective_budget,
+        "meal": meal,
+    }
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    custom_allergens = sorted(a for a in allergens if a not in DATASET_ALLERGENS)
+    if custom_allergens:
+        named = ", ".join(custom_allergens)
+        _save_dish_context(
+            sd, city=city, meal=meal, spec=spec, results=[], mode="new", requested_budget=requested_budget
+        )
+        return _finish(
+            [],
+            (
+                f"Your profile lists a custom allergen ({named}) that our dataset can't verify, "
+                "so I can't confirm any dish is safe for you or offer a safe recommendation. "
+                "Please check directly with the restaurant or update your allergy profile."
+            ),
+            "Profile has custom allergen(s) that cannot be verified",
+        )
+
+    guard_text = _strip_allergen_declarations(text)
+    for kw, allergen in _ALLERGEN_KEYWORDS.items():
+        if re.search(rf"\b{re.escape(kw)}\b", guard_text) and allergen in allergens:
+            alt = await _resolve_alternatives(
+                session, user, allergens, city, settings, effective_budget, max_eta, [kw]
+            )
+            return _finish(
+                [],
+                (
+                    f"I can't order {kw} because your profile lists a {allergen.replace('_', ' ')} allergy, "
+                    f"and I won't risk an allergen conflict. I can't verify any {kw} dish as safe for you from the dataset."
+                    + (alt or _no_qualifying_alternatives_text(effective_budget))
+                ),
+                (
+                    "Blocked allergen keyword; found safe alternatives"
+                    if alt
+                    else "Blocked allergen keyword; no safe alternatives found"
+                ),
+            )
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+
+    if restaurants is None:
+        _save_dish_context(
+            sd, city=city, meal=meal, spec=spec, results=[], mode="new", requested_budget=requested_budget
+        )
+        sd["cart_focus"] = False
+        return _finish(
+            [],
+            (
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {', '.join(DATASET_CITIES)}. Would you like to search in one of these cities instead?"
+            ),
+            f"No dataset restaurants in {city}",
+        )
+
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    if not safe_pool:
+        _save_dish_context(
+            sd, city=city, meal=meal, spec=spec, results=[], mode="new", requested_budget=requested_budget
+        )
+        event = _recommendation_event(
+            [], title=_option_title(spec, meal), total=0, note="No safe dishes for this profile."
+        )
+        return _finish(
+            [event],
+            (
+                f"I couldn't find any safe dishes in {city} for your {_diet_label(user.diet)} profile"
+                + (" and allergy profile" if allergens else "")
+                + ". Nothing has been added to your cart."
+            ),
+            f"No safe dishes for profile in {city}",
+        )
+
+    matches = _filter_dish_pool(safe_pool, spec)
+    scope = _describe_option_scope(spec, city, meal=meal, user=user)
+    if matches:
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=meal,
+            original_spec=spec,
+            results_pairs=matches,
+            mode="new",
+            total_available=len(matches),
+            requested_budget=requested_budget,
+            lead=f"Sure — here are {scope}. Nothing has been added to your cart yet.",
+            title=_option_title(spec, meal),
+        )
+        shown = len(events[0]["data"]["results"]) if events else 0
+        return _finish(events, reply, f"Found {len(matches)} safe option(s); showing {shown}")
+
+    hard_budget = user.budget
+    budget_raised = (
+        hard_budget != requested_budget
+        and requested_budget is not None
+        and (hard_budget is None or hard_budget > requested_budget)
+    )
+    if budget_raised:
+        relaxed_spec = {k: v for k, v in spec.items() if k != "max_price"}
+        if hard_budget is not None:
+            relaxed_spec["max_price"] = hard_budget
+        relaxed_spec["sort"] = "price"
+        relaxed_matches = _filter_dish_pool(safe_pool, relaxed_spec)
+        if relaxed_matches:
+            min_price = min(d.price for _, d in relaxed_matches)
+            if hard_budget is not None:
+                detail = f"above your ₹{requested_budget} request but within your ₹{hard_budget} profile budget"
+            else:
+                detail = f"above your requested ₹{requested_budget} limit"
+            lead = (
+                f"I couldn't find any {scope}. The closest matching safe options start at ₹{min_price}, "
+                f"{detail}. Nothing has been added to your cart yet."
+            )
+            events, reply = await _present_option_results(
+                session,
+                user,
+                allergens,
+                sd,
+                city=city,
+                meal=meal,
+                original_spec=relaxed_spec,
+                results_pairs=relaxed_matches,
+                mode="closest",
+                total_available=len(relaxed_matches),
+                requested_budget=requested_budget,
+                lead=lead,
+                sort="price",
+                title="Closest options",
+                next_step=(
+                    "Tell me a higher budget if you'd like to raise your limit, or 'add <dish name> to my cart' "
+                    "to preview one — nothing is placed until you confirm."
+                ),
+            )
+            return _finish(
+                events, reply, f"No match under ₹{requested_budget}; showed {len(relaxed_matches)} closest above it"
+            )
+
+    alt_spec: dict[str, Any] = {"sort": "best"}
+    if effective_budget is not None:
+        alt_spec["max_price"] = effective_budget
+    if veg_only:
+        alt_spec["veg_only"] = True
+    if jain_only:
+        alt_spec["jain_only"] = True
+    alt_matches = _filter_dish_pool(safe_pool, alt_spec)
+    if alt_matches:
+        budget_note = f" within ₹{effective_budget}" if effective_budget is not None else ""
+        lead = (
+            f"I couldn't find any {scope}. "
+            f"Here are some safe alternatives for your {_diet_label(user.diet)} profile{budget_note}. "
+            "Nothing has been added to your cart yet."
+        )
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=alt_spec,
+            results_pairs=alt_matches,
+            mode="new",
+            total_available=len(alt_matches),
+            requested_budget=requested_budget,
+            lead=lead,
+            title="Safe alternatives",
+        )
+        return _finish(events, reply, f"No exact match; showed {len(alt_matches)} safe alternatives")
+
+    closest_spec: dict[str, Any] = {"sort": "price"}
+    if hard_budget is not None:
+        closest_spec["max_price"] = hard_budget
+    closest_matches = _filter_dish_pool(safe_pool, closest_spec)
+    if closest_matches:
+        cheapest = min(d.price for _, d in closest_matches)
+        if requested_budget is not None and hard_budget is not None:
+            detail = f"above your ₹{requested_budget} request but within your profile budget of ₹{hard_budget}"
+        elif requested_budget is not None:
+            detail = f"above your ₹{requested_budget} request"
+        else:
+            detail = "within your profile budget"
+        lead = (
+            f"I couldn't find any {scope}. The closest safe options start at ₹{cheapest}, "
+            f"{detail}, and they're different from what you asked for. Nothing has been added to your cart yet."
+        )
+        next_step = (
+            "Raise your budget if you'd like to try one, or tell me 'add <dish name> to my cart' to preview it — "
+            "nothing is placed until you confirm."
+            if requested_budget is not None
+            else "Tell me 'add <dish name> to my cart' to preview one, or refine with 'something cheaper' or 'show all options'."
+        )
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=closest_spec,
+            results_pairs=closest_matches,
+            mode="closest",
+            total_available=len(closest_matches),
+            requested_budget=requested_budget,
+            lead=lead,
+            sort="price",
+            title="Closest options",
+            next_step=next_step,
+        )
+        return _finish(events, reply, f"No match; showed {len(closest_matches)} closest safe options")
+
+    reason = f"I couldn't find any {scope}."
+    _save_dish_context(
+        sd,
+        city=city,
+        meal=meal,
+        spec=spec,
+        results=[],
+        mode="new",
+        requested_budget=requested_budget,
+        note="No safe options matched.",
+    )
+    event = _recommendation_event(
+        [], title=_option_title(spec, meal), total=0, note="No safe options matched."
+    )
+    reason = f"I couldn't find any {scope}. Nothing has been added to your cart. Try a different cuisine, dish, or budget."
+    return _finish(
+        [event],
+        reason,
+        "No safe options matched",
+    )
+
+
+async def _handle_next_dish_options(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    text: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+    if not ctx or ctx.get("kind") != "dishes":
+        started = time.perf_counter()
+        trace.append(_trace_entry("search_dishes", {}, True, started, summary="No dish context to page"))
+        return _out(
+            [],
+            "I don't have a current dish search to show more options for. Tell me what you're craving (a dish, cuisine, or budget) and I'll pull up safe options.",
+        )
+    city = ctx.get("city") or user.city.strip()
+    spec = dict(ctx.get("spec") or ctx.get("original_spec") or {})
+    meal = ctx.get("meal")
+    label = ctx.get("label") or _context_label(spec, city, meal)
+    shown = [i for i in (ctx.get("shown_dish_ids") or []) if isinstance(i, str)]
+    shown_set = set(shown)
+    search_args = {
+        "city": city,
+        "query": " ".join(spec.get("tokens") or []) or None,
+        "cuisine": spec.get("cuisine"),
+        "budget": spec.get("max_price"),
+        "exclude_shown": len(shown_set),
+    }
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}.",
+            f"No dataset restaurants in {city}",
+        )
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    matches = _filter_dish_pool(safe_pool, spec)
+    if not matches:
+        return _finish(
+            [],
+            f"I couldn't find any safe options for {label} that fit your profile. Try a different cuisine or budget.",
+            "No safe options matched previous context",
+        )
+    remaining = [p for p in matches if p[1].id not in shown_set]
+    if not remaining:
+        return _finish(
+            [],
+            (
+                f"That's all {len(matches)} safe options I found for {label}. Nothing has been added to your cart yet — "
+                "tell me 'add <dish name> to my cart' to preview one, or ask for 'any other restaurants?'."
+            ),
+            f"All {len(matches)} matching options already shown",
+        )
+    events, reply = await _present_option_results(
+        session,
+        user,
+        allergens,
+        sd,
+        city=city,
+        meal=meal,
+        original_spec=ctx.get("original_spec") or spec,
+        results_pairs=remaining,
+        mode=ctx.get("mode") or "refine",
+        total_available=len(remaining),
+        requested_budget=ctx.get("requested_budget"),
+        lead=f"Here are more safe options for {label}. Nothing has been added to your cart yet.",
+        limit=4,
+        exclude_ids=shown_set,
+        append_shown=False,
+        title="More options",
+    )
+    shown_now = len(events[0]["data"]["results"]) if events else 0
+    return _finish(events, reply, f"Showing next {shown_now} of {len(remaining)} remaining options")
+
+
+async def _handle_show_all_options(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    text: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+    if ctx and ctx.get("kind") == "restaurants":
+        return await _handle_other_restaurants(session, user, allergens, sd, message, text, settings, trace)
+    return await _handle_next_dish_options(session, user, allergens, sd, text, settings, trace)
+
+
+async def _handle_other_restaurants(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    text: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+    msg_city = _find_city(message)
+    msg_cuisine = _find_cuisine(message)
+    msg_tokens = _food_tokens(message)
+    msg_query = " ".join(msg_tokens) if msg_tokens else None
+    if ctx and ctx.get("kind") == "restaurants":
+        city = msg_city or ctx.get("city") or user.city.strip()
+        cuisine = msg_cuisine or ctx.get("cuisine")
+        query = msg_query if msg_query is not None else (ctx.get("query") if msg_city is None else None)
+        open_only = bool(ctx.get("open_only")) or ("open" in text)
+        same_scope = (
+            city.lower() == str(ctx.get("city") or "").lower()
+            and cuisine == ctx.get("cuisine")
+            and (msg_query is None or msg_query == ctx.get("query"))
+        )
+        shown = list(ctx.get("shown_restaurant_ids") or []) if same_scope else []
+    elif ctx and ctx.get("kind") == "dishes":
+        spec = ctx.get("spec") or {}
+        city = msg_city or ctx.get("city") or user.city.strip()
+        cuisine = msg_cuisine or spec.get("cuisine")
+        query = msg_query or (" ".join(spec.get("tokens") or []) or None)
+        open_only = "open" in text
+        same_scope = city.lower() == str(ctx.get("city") or "").lower()
+        shown = list(ctx.get("shown_restaurant_ids") or []) if same_scope else []
+    else:
+        city = msg_city or user.city.strip()
+        cuisine = msg_cuisine
+        query = msg_query
+        open_only = "open" in text
+        same_scope = False
+        shown = []
+    if cuisine:
+        query = None
+    if query:
+        query = query[:100]
+    inp = SearchRestaurantsInput(
+        city=city,
+        cuisine=cuisine,
+        query=query,
+        open_only=open_only,
+        limit=25,
+    )
+    try:
+        res = await _traced_search_restaurants(session, user, allergens, inp, settings, trace)
+    except AppError as e:
+        return _out([_error_event(e)], e.message)
+
+    if not res.city_supported:
+        _save_restaurant_context(
+            sd,
+            city=city,
+            cuisine=cuisine,
+            query=query,
+            open_only=open_only,
+            results=[],
+            total=0,
+            city_supported=False,
+            supported_cities=res.supported_cities,
+            shown_ids=[],
+        )
+        events = [{"type": "restaurant_list", "data": res.model_dump(mode="json")}]
+        reply = (
+            f"We don't have restaurants in {city} in our dataset yet. "
+            f"Supported cities: {', '.join(res.supported_cities)}. Would you like to search one of these?"
+        )
+        return _out(events, reply)
+
+    shown_set = set(shown)
+    remaining = [r for r in res.results if r.id not in shown_set]
+    if not remaining:
+        _save_restaurant_context(
+            sd,
+            city=city,
+            cuisine=cuisine,
+            query=query,
+            open_only=open_only,
+            results=[],
+            total=res.total,
+            city_supported=True,
+            supported_cities=res.supported_cities,
+            shown_ids=shown,
+        )
+        if res.total == 0:
+            cuisine_note = f" for {cuisine}" if cuisine else ""
+            reply = (
+                f"I couldn't find any matching restaurants{cuisine_note} in {city}. "
+                "Try a different cuisine or ask me for safe dish options."
+            )
+        elif shown:
+            reply = (
+                f"That's all {res.total} matching restaurant(s) I found in {city} — you've already seen them. "
+                "Ask 'show all options' to revisit dishes, or try a different cuisine."
+            )
+        else:
+            reply = f"I couldn't find any new restaurants in {city}. Try a different cuisine or ask me for safe dish options."
+        return _out([], reply)
+
+    page = remaining[:5]
+    new_shown = list(shown) + [r.id for r in page]
+    more = len(remaining) - len(page)
+    _save_restaurant_context(
+        sd,
+        city=city,
+        cuisine=cuisine,
+        query=query,
+        open_only=open_only,
+        results=page,
+        total=res.total,
+        city_supported=True,
+        supported_cities=res.supported_cities,
+        shown_ids=new_shown,
+    )
+    data = res.model_dump(mode="json")
+    data["results"] = [r.model_dump(mode="json") for r in page]
+    data["limit"] = 5
+    data["offset"] = len(shown)
+    data["total"] = res.total
+    events = [{"type": "restaurant_list", "data": data}]
+    names = "; ".join(
+        f"{r.name} ({r.cuisine}, ⭐ {r.rating}, {r.safe_dish_count} safe dishes)" for r in page
+    )
+    if len(shown) == 0 and not same_scope:
+        reply = f"Here are {len(page)} restaurant(s) in {city}: {names}."
+    else:
+        reply = f"Here are {len(page)} more restaurant(s) in {city}: {names}."
+    if more > 0:
+        reply += f" Ask 'any other restaurants?' for {more} more."
+    else:
+        reply += " That's all of them — ask 'show all options' to revisit dishes or refine your search."
+    return _out(events, reply)
+
+
+async def _cheaper_from_cart(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    text: str,
+    cart_view,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    items = list(cart_view.items)
+    target = next((i for i in items if i.dish_id == sd.get("last_dish_id")), None) or items[0]
+    anchor_price = int(target.unit_price)
+    cart_ids = {i.dish_id for i in items}
+    city = (
+        _find_city(message)
+        or (cart_view.restaurant.city if cart_view.restaurant else None)
+        or user.city.strip()
+    )
+    cap = anchor_price - 1
+    if user.budget is not None:
+        remaining = _cart_remaining_budget(user, cart_view) or 0
+        swap_budget = (remaining + int(target.line_total)) // max(1, int(target.quantity))
+        cap = min(cap, swap_budget)
+    search_args = {
+        "city": city,
+        "max_price": cap,
+        "anchor_dish": target.name,
+        "exclude_cart": len(cart_ids),
+    }
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            (
+                f"I couldn't check cheaper options in {city} because we don't have restaurants there in our dataset yet. "
+                f"Supported cities: {', '.join(DATASET_CITIES)}. I haven't changed your cart, and nothing has been added yet."
+            ),
+            f"No dataset restaurants in {city}",
+        )
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    restaurant_id = cart_view.restaurant.id if cart_view.restaurant else None
+    same_spec: dict[str, Any] = {"max_price": cap, "sort": "price"}
+    if restaurant_id:
+        same_spec["restaurant_id"] = restaurant_id
+    same_matches = [p for p in _filter_dish_pool(safe_pool, same_spec) if p[1].id not in cart_ids]
+    if same_matches:
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=same_spec,
+            results_pairs=same_matches,
+            mode="refine",
+            total_available=len(same_matches),
+            requested_budget=user.budget,
+            lead=(
+                f"Here are cheaper safe options from {cart_view.restaurant.name} than {target.name} (₹{anchor_price}). "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            limit=4,
+            exclude_ids=cart_ids,
+            sort="price",
+            title="Cheaper options",
+            next_step=(
+                f"Tell me 'swap {target.name} for <dish name>' to preview the swap, or 'add <dish name> to my cart' "
+                "to preview adding one — nothing is placed until you confirm."
+            ),
+        )
+        return _finish(
+            events, reply, f"Found {len(same_matches)} cheaper option(s) at {cart_view.restaurant.name}"
+        )
+    wide_spec: dict[str, Any] = {"max_price": cap, "sort": "price"}
+    wide_matches = [p for p in _filter_dish_pool(safe_pool, wide_spec) if p[1].id not in cart_ids]
+    if wide_matches:
+        restaurant_note = f" at {cart_view.restaurant.name}" if cart_view.restaurant else ""
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=wide_spec,
+            results_pairs=wide_matches,
+            mode="refine",
+            total_available=len(wide_matches),
+            requested_budget=user.budget,
+            lead=(
+                f"There are no cheaper safe options{restaurant_note} than {target.name} (₹{anchor_price}), "
+                f"so here are cheaper safe picks from other restaurants in {city}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            limit=4,
+            exclude_ids=cart_ids,
+            sort="price",
+            title="Cheaper options",
+            next_step=(
+                "Tell me 'add <dish name> to my cart' to preview one (I'll ask before replacing your current cart), "
+                "or refine with 'show all options'."
+            ),
+        )
+        return _finish(events, reply, f"Found {len(wide_matches)} cheaper option(s) elsewhere in {city}")
+    return _finish(
+        [],
+        (
+            f"I couldn't find a cheaper safe option than {target.name} (₹{anchor_price}) in {city} for your profile. "
+            "I haven't changed your cart, and nothing has been added yet. Try asking for something else or raising your budget."
+        ),
+        "No cheaper safe options found",
+    )
+
+
+async def _cheaper_from_dish_context(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    prev = sd.get("context") if isinstance(sd.get("context"), dict) else {}
+    last_prices = [
+        item["price"] for item in prev.get("last_results", []) if isinstance(item.get("price"), int)
+    ]
+    anchor = min(last_prices) if last_prices else prev.get("min_shown_price")
+    if not isinstance(anchor, int):
+        return await _cheaper_fallback(session, user, allergens, sd, message, settings, trace)
+    base_spec = dict(prev.get("original_spec") or prev.get("spec") or {})
+    base_spec.pop("sort", None)
+    base_spec.pop("min_price", None)
+    cap = anchor - 1
+    if user.budget is not None:
+        cap = min(cap, int(user.budget))
+    base_spec["max_price"] = cap
+    base_spec["sort"] = "price"
+    city = _find_city(message) or prev.get("city") or user.city.strip()
+    meal = prev.get("meal")
+    label = prev.get("label") or _context_label(
+        prev.get("original_spec") or prev.get("spec") or {}, prev.get("city") or city, meal
+    )
+    shown = set(prev.get("shown_dish_ids") or [])
+    search_args = {
+        "city": city,
+        "query": " ".join(base_spec.get("tokens") or []) or None,
+        "cuisine": base_spec.get("cuisine"),
+        "budget": cap,
+        "anchor_price": anchor,
+    }
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            (
+                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            f"No dataset restaurants in {city}",
+        )
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    matches = [p for p in _filter_dish_pool(safe_pool, base_spec) if p[1].id not in shown]
+    if matches:
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=base_spec,
+            results_pairs=matches,
+            mode="refine",
+            total_available=len(matches),
+            requested_budget=cap,
+            lead=(
+                f"Here are cheaper safe options than the ₹{anchor} picks shown for {label}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            limit=4,
+            exclude_ids=shown,
+            sort="price",
+            title="Cheaper options",
+        )
+        return _finish(events, reply, f"Found {len(matches)} cheaper option(s) under ₹{anchor}")
+    return _finish(
+        [],
+        (
+            f"I couldn't find a cheaper safe option than the ₹{anchor} picks for {label}. "
+            "I haven't changed your cart, and nothing has been added yet. Try a different cuisine or budget."
+        ),
+        "No cheaper safe options under anchor",
+    )
+
+
+async def _cheaper_from_restaurant_context(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else {}
+    city = _find_city(message) or ctx.get("city") or user.city.strip()
+    search_args = {"city": city, "query": ctx.get("query"), "cuisine": ctx.get("cuisine")}
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            (
+                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            f"No dataset restaurants in {city}",
+        )
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    if not safe_pool:
+        return _finish(
+            [],
+            (
+                f"I couldn't find any safe dishes in {city} for your profile. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            "No safe dishes in city",
+        )
+    shown = set(ctx.get("shown_restaurant_ids") or [])
+    shown_prices = [d.price for r, d in safe_pool if r.id in shown]
+    anchor = min(shown_prices) if shown_prices else min(d.price for _, d in safe_pool)
+    cap = anchor - 1
+    if user.budget is not None:
+        cap = min(cap, int(user.budget))
+    spec: dict[str, Any] = {"max_price": cap, "sort": "price"}
+    matches = _filter_dish_pool(safe_pool, spec)
+    if matches:
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=spec,
+            results_pairs=matches,
+            mode="refine",
+            total_available=len(matches),
+            requested_budget=cap,
+            lead=(
+                f"Here are cheaper safe options in {city} than the ₹{anchor} lowest price among the restaurants shown. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            limit=4,
+            sort="price",
+            title="Cheaper options",
+        )
+        return _finish(events, reply, f"Found {len(matches)} cheaper option(s) under ₹{anchor}")
+    return _finish(
+        [],
+        (
+            f"I couldn't find a cheaper safe dish than ₹{anchor} in {city} for your profile. "
+            "I haven't changed your cart, and nothing has been added yet. Try a different city or cuisine."
+        ),
+        "No cheaper safe options under restaurant anchor",
+    )
+
+
+async def _cheaper_fallback(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    city = _find_city(message) or user.city.strip()
+    search_args = {"city": city, "max_price": user.budget, "sort": "price"}
+    started = time.perf_counter()
+    traced = False
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        nonlocal traced
+        if not traced:
+            traced = True
+            if err is not None:
+                trace.append(_trace_exc("search_dishes", search_args, started, err))
+            else:
+                trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+        return _out(events, reply)
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            (
+                f"We don't have restaurants in {city} in our dataset yet. Supported cities: {', '.join(DATASET_CITIES)}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            f"No dataset restaurants in {city}",
+        )
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    if not safe_pool:
+        return _finish(
+            [],
+            (
+                f"I couldn't find any safe dishes in {city} for your profile. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            "No safe dishes in city",
+        )
+    spec: dict[str, Any] = {"sort": "price"}
+    if user.budget is not None:
+        spec["max_price"] = int(user.budget)
+    matches = _filter_dish_pool(safe_pool, spec)
+    if matches:
+        events, reply = await _present_option_results(
+            session,
+            user,
+            allergens,
+            sd,
+            city=city,
+            meal=None,
+            original_spec=spec,
+            results_pairs=matches,
+            mode="new",
+            total_available=len(matches),
+            requested_budget=user.budget,
+            lead=(
+                f"Here are the most budget-friendly safe options for your profile in {city}. "
+                "I haven't changed your cart, and nothing has been added yet."
+            ),
+            limit=4,
+            sort="price",
+            title="Cheaper options",
+        )
+        return _finish(events, reply, f"Found {len(matches)} budget-friendly safe option(s)")
+
+    cheapest = min(d.price for _, d in safe_pool)
+    above_spec: dict[str, Any] = {"sort": "price"}
+    above_matches = _filter_dish_pool(safe_pool, above_spec)
+    lead = (
+        f"I couldn't find any safe option within your ₹{user.budget} budget in {city} for your profile — "
+        f"the lowest-priced safe dish starts at ₹{cheapest}. Here are the closest safe options, all above your budget. "
+        "I haven't changed your cart, and nothing has been added yet."
+    )
+    next_step = (
+        f"Raise your budget above ₹{cheapest} if you'd like one of these, then tell me 'add <dish name> to my cart' — "
+        "I'll only preview and nothing is placed without your confirmation."
+    )
+    events, reply = await _present_option_results(
+        session,
+        user,
+        allergens,
+        sd,
+        city=city,
+        meal=None,
+        original_spec=above_spec,
+        results_pairs=above_matches,
+        mode="closest",
+        total_available=len(above_matches),
+        requested_budget=user.budget,
+        lead=lead,
+        limit=4,
+        sort="price",
+        title="Closest options",
+        next_step=next_step,
+    )
+    return _finish(events, reply, f"Budget below lowest safe price ₹{cheapest}; showed closest above budget")
+
+
+async def _handle_cheaper(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    text: str,
+    settings: Settings,
+    trace: list[dict],
+) -> dict:
+    cart_view = await _traced_view_cart(session, user, allergens, trace)
+    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+    has_items = bool(cart_view.items)
+    kind = ctx.get("kind") if ctx else None
+    if has_items and (sd.get("cart_focus") or kind != "dishes"):
+        return await _cheaper_from_cart(session, user, allergens, sd, message, text, cart_view, settings, trace)
+    if kind == "dishes":
+        return await _cheaper_from_dish_context(session, user, allergens, sd, message, settings, trace)
+    if has_items:
+        return await _cheaper_from_cart(session, user, allergens, sd, message, text, cart_view, settings, trace)
+    if kind == "restaurants":
+        return await _cheaper_from_restaurant_context(session, user, allergens, sd, message, settings, trace)
+    return await _cheaper_fallback(session, user, allergens, sd, message, settings, trace)
+
+
+async def _handle_add_by_name(
+    session,
+    user,
+    allergens: list[str],
+    sd: dict,
+    message: str,
+    settings: Settings,
+    now: datetime,
+    trace: list[dict],
+) -> dict | None:
+    parsed = _parse_add_by_name(message)
+    if parsed is None:
+        return None
+    phrase, quantity = parsed
+    sd["awaiting"] = None
+    started = time.perf_counter()
+    traced = False
+
+    def _trace_search(summary: str, *, ok: bool = True, err: AppError | None = None) -> None:
+        nonlocal traced
+        if traced:
+            return
+        traced = True
+        if err is not None:
+            trace.append(_trace_exc("search_dishes", search_args, started, err))
+        else:
+            trace.append(_trace_entry("search_dishes", search_args, True, started, summary=summary))
+
+    search_args: dict[str, Any] = {"query": phrase, "quantity": quantity}
+
+    def _finish(
+        events: list[dict], reply: str, summary: str, *, err: AppError | None = None
+    ) -> dict:
+        _trace_search(summary, err=err)
+        return _out(events, reply)
+
+    if quantity > 20:
+        return _finish(
+            [],
+            "I can add at most 20 of one dish per line. What smaller quantity would you like?",
+            "Requested quantity above per-line limit",
+        )
+
+    found_rest = None
+    m_from = re.search(r"\bfrom\s+(.+)$", phrase, re.IGNORECASE)
+    if m_from:
+        rest_phrase = m_from.group(1).strip(" .,!?")
+        phrase = phrase[: m_from.start()].strip(" .,!?")
+        if rest_phrase:
+            found_rest = (
+                await session.execute(
+                    select(Restaurant)
+                    .where(func.lower(Restaurant.name) == rest_phrase.lower())
+                    .order_by(Restaurant.id)
+                )
+            ).scalars().first()
+            if found_rest is None:
+                found_rest = (
+                    await session.execute(
+                        select(Restaurant)
+                        .where(func.lower(Restaurant.name).like(f"%{rest_phrase.lower()}%"))
+                        .order_by(Restaurant.id)
+                    )
+                ).scalars().first()
+            if found_rest is None:
+                return _finish(
+                    [],
+                    (
+                        f"I couldn't find a restaurant called \"{rest_phrase}\" in our dataset, so I can't add that dish. "
+                        "Tell me a dish and I'll look for safe options from real menus."
+                    ),
+                    f"Restaurant '{rest_phrase}' not found",
+                )
+
+    budget_msg = _extract_budget(phrase)
+    cuisine_hint = _find_cuisine(phrase)
+    tokens = _food_tokens(phrase)
+    display = re.sub(
+        r"(?:\b(?:under|below|less\s+than|within|max(?:imum)?|budget(?:\s+of)?|upto|up\s+to|no\s+more\s+than)\s*)?"
+        r"(?:rs\.?|₹|inr)\s*\d+\b"
+        r"|\b(?:under|below|less\s+than|within|max(?:imum)?|budget(?:\s+of)?|upto|up\s+to|no\s+more\s+than)\s+\d+\b",
+        " ",
+        phrase,
+        flags=re.IGNORECASE,
+    )
+    display = re.sub(r"\s+", " ", display).strip(" .,!?")
+    if not display:
+        display = phrase or "that dish"
+    city = found_rest.city if found_rest is not None else (_find_city(message) or user.city.strip())
+    search_args.update(
+        {
+            "city": city,
+            "cuisine": cuisine_hint,
+            "restaurant_id": found_rest.id if found_rest is not None else None,
+            "tokens": tokens,
+        }
+    )
+
+    if not tokens and cuisine_hint is None:
+        return _finish(
+            [],
+            (
+                f"What dish would you like me to add from {found_rest.name}? "
+                "Tell me 'add <dish name> to my cart' or 'add D0001 to cart'."
+                if found_rest is not None
+                else "What dish would you like me to add? Tell me 'add <dish name> to my cart' or 'add D0001 to cart'."
+            ),
+            "Clarification needed: no dish name in add-by-name request",
+        )
+
+    custom_allergens = sorted(a for a in allergens if a not in DATASET_ALLERGENS)
+    if custom_allergens:
+        named = ", ".join(custom_allergens)
+        return _finish(
+            [],
+            (
+                f"Your profile lists a custom allergen ({named}) that our dataset can't verify, "
+                f"so I couldn't find a verifiable safe option for \"{display}\" and haven't added it to your cart. "
+                "Please check directly with the restaurant or update your allergy profile."
+            ),
+            "Profile has custom allergen(s) that cannot be verified",
+        )
+
+    cart_before = await cart_service.build_cart_view(session, user, allergens)
+    msg_cap = int(budget_msg) // quantity if budget_msg is not None else None
+    if user.budget is not None:
+        remaining = max(0, int(user.budget) - int(cart_before.pricing.total))
+        alt_limit = remaining // quantity
+    else:
+        alt_limit = None
+    if msg_cap is not None:
+        alt_limit = msg_cap if alt_limit is None else min(alt_limit, msg_cap)
+
+    def _cap_for(r) -> int | None:
+        cap: int | None = None
+        if user.budget is not None:
+            if cart_before.restaurant is not None and r.id == cart_before.restaurant.id:
+                cap = max(0, int(user.budget) - int(cart_before.pricing.total)) // quantity
+            else:
+                cap = int(user.budget) // quantity
+        if msg_cap is not None:
+            cap = msg_cap if cap is None else min(cap, msg_cap)
+        return cap
+
+    try:
+        restaurants, menus = await _load_city_full(session, user, allergens, city, settings)
+    except AppError as e:
+        return _finish([_error_event(e)], e.message, f"Search error: {e.code}", err=e)
+    if restaurants is None:
+        return _finish(
+            [],
+            (
+                f"We don't have restaurants in {city} in our dataset yet. "
+                f"Supported cities: {', '.join(DATASET_CITIES)}. Try one of these cities, or tell me a dish in your profile city."
+            ),
+            f"No dataset restaurants in {city}",
+        )
+
+    all_matches: list[tuple[Any, Any]] = []
+    for r in restaurants:
+        if found_rest is not None and r.id != found_rest.id:
+            continue
+        if cuisine_hint and r.cuisine.lower() != cuisine_hint.lower():
+            continue
+        for d in menus.get(r.id, []):
+            nt = _name_tokens(d.name)
+            if tokens and not all(t in nt for t in tokens):
+                continue
+            if not tokens and cuisine_hint is None:
+                continue
+            all_matches.append((r, d))
+
+    safe_pool = _safe_pool_from_menus(restaurants, menus)
+    safe_open = [p for p in all_matches if p[0].is_open and p[1].safe_for_user]
+    if safe_open:
+        def _rank_open(pair):
+            r, d = pair
+            cap = _cap_for(r)
+            affordable = 0 if (cap is None or d.price <= cap) else 1
+            return (affordable, -float(d.rating), d.price, d.id)
+
+        safe_open.sort(key=_rank_open)
+        chosen_r, chosen_d = safe_open[0]
+        _trace_search(f"Matched {chosen_d.name} (₹{chosen_d.price}) at {chosen_r.name}")
+        try:
+            ev, reply = await _do_add_and_preview(
+                session,
+                user,
+                allergens,
+                sd,
+                dish_id=chosen_d.id,
+                quantity=quantity,
+                replace_cart=False,
+                settings=settings,
+                now=now,
+                trace=trace,
+            )
+            return _out(ev, reply)
+        except AppError as e:
+            if e.code == "CART_RESTAURANT_CONFLICT":
+                sd["awaiting"] = {"type": "replace_cart", "dish_id": chosen_d.id, "quantity": quantity}
+                return _out(
+                    [_error_event(e)],
+                    e.message + " Reply 'replace cart' to replace it, or pick something from your current restaurant.",
+                )
+            if e.code == "BUDGET_EXCEEDED":
+                base = (
+                    f"I couldn't find a safe match for \"{display}\" within your budget "
+                    f"because {e.message.rstrip('.')}."
+                )
+                events = [_error_event(e)]
+                offer = _safe_alternative_offer(
+                    sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+                )
+                if offer is not None:
+                    alt_events, listing = offer
+                    events.extend(alt_events)
+                    reply = base + listing
+                else:
+                    reply = base + _no_alternative_tail(safe_pool, city, alt_limit)
+                return _out(events, reply)
+            events = [_error_event(e)]
+            return _out(events, e.message)
+
+    if all_matches:
+        def _rank_blocked(pair):
+            r, d = pair
+            exact = 1 if d.name.lower() == display.lower() else 0
+            return (0 if r.is_open else 1, -exact, -float(d.rating), d.price, d.id)
+
+        rep_r, rep_d = min(all_matches, key=_rank_blocked)
+        reason = _block_reason_for_dish(user, allergens, rep_r, rep_d)
+        base = f"I couldn't find a safe match for \"{display}\" because {reason}."
+        events: list[dict] = []
+        offer = _safe_alternative_offer(
+            sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+        )
+        if offer is not None:
+            alt_events, listing = offer
+            events.extend(alt_events)
+            reply = base + listing
+        else:
+            reply = base + _no_alternative_tail(safe_pool, city, alt_limit)
+        return _finish(events, reply, f"No safe match: {reason}")
+
+    base = f"I couldn't find \"{display}\" in our dataset in {city}."
+    extras: list[str] = []
+    if found_rest is not None:
+        extras.append(f"I checked the menu at {found_rest.name}, but there is no matching dish.")
+    elif cuisine_hint and not any(
+        r.cuisine.lower() == cuisine_hint.lower() and r.is_open for r in restaurants
+    ):
+        extras.append(f"There are no {cuisine_hint} restaurants in {city} in our dataset.")
+    conflict = _token_profile_conflict_reason(user, allergens, tokens)
+    if conflict:
+        extras.append(f"Also, {conflict}.")
+    events = []
+    offer = _safe_alternative_offer(
+        sd, city, safe_pool, tokens, alt_limit, meal=_find_meal(message)
+    )
+    prefix = base + (" " + " ".join(extras) if extras else "")
+    if offer is not None:
+        alt_events, listing = offer
+        events.extend(alt_events)
+        reply = prefix + listing
+    else:
+        reply = prefix + _no_alternative_tail(safe_pool, city, alt_limit)
+    return _finish(events, reply, f"No dish matched '{display}'")
 
 
 # ---------------------------------------------------------------------------
@@ -957,11 +2947,15 @@ async def _plan(state: "AgentState") -> dict:
             return _out(events, reply)
 
         # 6) View cart ----------------------------------------------------------------
-        if text in {"cart", "view cart", "show cart", "my cart"} or (
+        view_cart_request = text in {"cart", "view cart", "show cart", "my cart"} or (
             "cart" in text and any(k in text for k in ("what", "whats", "view", "show", "in my", "my cart"))
+        )
+        if view_cart_request and not re.search(
+            r"\b(?:add|put|throw|toss|remove|drop|delete|swap|replace)\b", text
         ):
             view = await _traced_view_cart(session, user, allergens, trace)
             events.append({"type": "cart", "data": view.model_dump(mode="json")})
+            sd["cart_focus"] = bool(view.items)
             reply = _cart_summary(view)
             if not view.items:
                 reply += " Tell me what you're craving and I'll find something safe."
@@ -1123,6 +3117,16 @@ async def _plan(state: "AgentState") -> dict:
             cart_view = await cart_service.build_cart_view(session, user, allergens)
             items = cart_view.items
             if cart_view.restaurant is None or not items:
+                if taste_mode == "another":
+                    ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+                    if ctx and ctx.get("kind") == "restaurants":
+                        return await _handle_other_restaurants(
+                            session, user, allergens, sd, message, text, settings, trace
+                        )
+                    if ctx and ctx.get("kind") == "dishes":
+                        return await _handle_next_dish_options(
+                            session, user, allergens, sd, text, settings, trace
+                        )
                 return _out(
                     [],
                     "Your cart is empty — add a dish first and then I can offer a milder, spicier, or different option.",
@@ -1316,6 +3320,13 @@ async def _plan(state: "AgentState") -> dict:
                 events.append(_error_event(e))
                 return _out(events, e.message)
 
+        # 14b) Explicit "add <dish name> to my cart" ----------------------------------
+        handled = await _handle_add_by_name(
+            session, user, allergens, sd, message, settings, now, trace
+        )
+        if handled is not None:
+            return handled
+
         # 15) Restaurant phrase ("order from <name>") ---------------------------------
         phrase = _extract_restaurant_phrase(message)
         if phrase:
@@ -1349,6 +3360,26 @@ async def _plan(state: "AgentState") -> dict:
                 events.append(_error_event(e))
                 return _out(events, e.message)
 
+        # 15b) Conversational follow-ups: show all / other restaurants / cheaper / discovery
+        if _is_show_all_options(text):
+            return await _handle_show_all_options(
+                session, user, allergens, sd, message, text, settings, trace
+            )
+        if _is_other_restaurants(text):
+            return await _handle_other_restaurants(
+                session, user, allergens, sd, message, text, settings, trace
+            )
+        if _is_cheaper_request(text):
+            return await _handle_cheaper(
+                session, user, allergens, sd, message, text, settings, trace
+            )
+        if _wants_discovery(text):
+            ctx = sd.get("context") if isinstance(sd.get("context"), dict) else None
+            city = _find_city(message) or (ctx.get("city") if ctx else None) or user.city.strip()
+            return await _handle_discovery(
+                session, user, allergens, sd, message, text, city, settings, trace
+            )
+
         # 16) Interpret ordering / search request --------------------------------------
         city = _find_city(message) or user.city.strip()
         cuisine = _find_cuisine(message)
@@ -1358,6 +3389,9 @@ async def _plan(state: "AgentState") -> dict:
         spicy = bool(re.search(r"\bspicy\b|\bhot\b", text))
         light = "light" in text
         quantity = _extract_quantity(message)
+        effective_budget = user.budget
+        if budget_msg is not None:
+            effective_budget = budget_msg if effective_budget is None else min(effective_budget, budget_msg)
 
         search_words = ("show", "find", "search", "list", "restaurants", "where", "options", "what cuisines")
         looks_like_search = any(w in text.split() or f" {w} " in f" {text} " for w in search_words) or (
@@ -1366,25 +3400,48 @@ async def _plan(state: "AgentState") -> dict:
 
         if looks_like_search and not any(w in text.split() for w in ("order", "add")) and _extract_restaurant_phrase(message) is None:
             try:
+                query = " ".join(tokens) if tokens and not cuisine else None
                 inp = SearchRestaurantsInput(
                     city=city,
                     cuisine=cuisine,
-                    query=" ".join(tokens) if tokens and not cuisine else None,
+                    query=query,
                     open_only="open" in text,
                     limit=10,
                 )
                 res = await _traced_search_restaurants(session, user, allergens, inp, settings, trace)
                 events.append({"type": "restaurant_list", "data": res.model_dump(mode="json")})
+                _save_restaurant_context(
+                    sd,
+                    city=city,
+                    cuisine=cuisine,
+                    query=query,
+                    open_only="open" in text,
+                    results=res.results,
+                    total=res.total,
+                    city_supported=res.city_supported,
+                    supported_cities=res.supported_cities,
+                    shown_ids=[r.id for r in res.results] if res.city_supported else [],
+                )
                 if not res.city_supported:
                     reply = (
                         f"We don't have restaurants in {city} in our dataset yet. "
                         f"Supported cities: {', '.join(res.supported_cities)}. Would you like to search one of these?"
                     )
                 elif res.total == 0:
-                    reply = f"No restaurants matched that search in {city}. Try another cuisine or dish, or ask me for a safe recommendation."
+                    search_note = (
+                        f" a {cuisine} search"
+                        if cuisine
+                        else (f' a search for "{query}"' if query else " a restaurant search")
+                    )
+                    reply = (
+                        f"No restaurants matched{search_note} in {city}. "
+                        "Try another cuisine or dish, or ask me for a safe recommendation."
+                    )
                 else:
                     names = "; ".join(f"{r.name} ({r.cuisine}, ⭐ {r.rating}, {r.safe_dish_count} safe dishes)" for r in res.results[:3])
                     reply = f"I found {res.total} matching restaurants in {city}. Top picks: {names}."
+                    if res.total > len(res.results):
+                        reply += " Ask 'any other restaurants?' to see more."
                 return _out(events, reply)
             except AppError as e:
                 events.append(_error_event(e))
@@ -1427,7 +3484,9 @@ async def _plan(state: "AgentState") -> dict:
         for kw, allergen in _ALLERGEN_KEYWORDS.items():
             if re.search(rf"\b{re.escape(kw)}\b", guard_text) and allergen in allergens:
                 guard_started = time.perf_counter()
-                alt = await _resolve_alternatives(session, user, allergens, city, settings, budget_msg, max_eta, [kw])
+                alt = await _resolve_alternatives(
+                    session, user, allergens, city, settings, effective_budget, max_eta, [kw]
+                )
                 trace.append(
                     _trace_entry(
                         "search_dishes",
@@ -1445,7 +3504,7 @@ async def _plan(state: "AgentState") -> dict:
                     (
                         f"I can't order {kw} because your profile lists a {allergen} allergy, and I won't risk an allergen conflict. "
                         f"I can't verify any {kw} dish as safe for you from the dataset."
-                        + alt
+                        + (alt or _no_qualifying_alternatives_text(effective_budget))
                     ),
                 )
 
@@ -1497,9 +3556,6 @@ async def _plan(state: "AgentState") -> dict:
                 ),
             )
 
-        effective_budget = user.budget
-        if budget_msg is not None:
-            effective_budget = budget_msg if effective_budget is None else min(effective_budget, budget_msg)
         search_args["budget"] = effective_budget
         search_args["max_eta_minutes"] = max_eta
 
@@ -1567,7 +3623,11 @@ async def _plan(state: "AgentState") -> dict:
             alt = await _resolve_alternatives(
                 session, user, allergens, city, settings, effective_budget, max_eta, tokens[:1] if tokens else []
             )
-            reply = (reason + alt) if alt else (reason + " Would you like to try a different cuisine, budget, or city?")
+            reply = (
+                (reason + alt)
+                if alt
+                else (reason + _no_qualifying_alternatives_text(effective_budget) + " Would you like to try a different cuisine, budget, or city?")
+            )
             return _out([], reply)
 
         if light:

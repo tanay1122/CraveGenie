@@ -483,7 +483,9 @@ class ChatRequest(BaseModel):
 
 
 class ChatEvent(BaseModel):
-    type: Literal["restaurant_list", "menu", "cart", "preview", "order", "error", "info"]
+    type: Literal[
+        "restaurant_list", "menu", "cart", "preview", "order", "error", "info", "recommended_dishes"
+    ]
     data: dict[str, Any]
 
 

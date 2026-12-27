@@ -222,6 +222,11 @@ export interface InfoEvent {
   data: InfoEventData;
 }
 
+export interface RecommendedDishesEvent {
+  type: "recommended_dishes";
+  data: RecommendedDishesData;
+}
+
 export type UiEvent =
   | RestaurantListEvent
   | MenuEvent
@@ -229,7 +234,8 @@ export type UiEvent =
   | PreviewEvent
   | OrderEvent
   | ErrorEvent
-  | InfoEvent;
+  | InfoEvent
+  | RecommendedDishesEvent;
 
 export interface ChatResponse {
   reply: string;
@@ -276,6 +282,9 @@ export interface RecommendedDishesData {
   results: RecommendedDish[];
   city_supported: boolean | null;
   supported_cities: string[];
+  title: string | null;
+  note: string | null;
+  total: number | null;
 }
 
 export interface AddToCartResult {

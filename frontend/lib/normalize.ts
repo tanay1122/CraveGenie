@@ -254,11 +254,15 @@ export function normalizeRecommendedDishes(raw: unknown): RecommendedDishesData 
   const results = asArray(rec.results)
     .map(normalizeRecommendedDish)
     .filter(isPresent);
+  const total = asNumber(rec.total);
   return {
     results,
     city_supported:
       typeof rec.city_supported === "boolean" ? rec.city_supported : null,
     supported_cities: asStringArray(rec.supported_cities),
+    title: asNullableText(rec.title),
+    note: asNullableText(rec.note),
+    total: total === null ? null : Math.trunc(total),
   };
 }
 
@@ -491,6 +495,8 @@ export function normalizeEvent(raw: unknown): UiEvent | null {
       };
     case "info":
       return { type: "info", data: normalizeInfoData(data) };
+    case "recommended_dishes":
+      return { type: "recommended_dishes", data: normalizeRecommendedDishes(data) };
     default:
       return null;
   }

@@ -33,6 +33,7 @@ import type {
   MenuData,
   OrderView,
   PreviewView,
+  RecommendedDishesData,
   RestaurantListData,
   ToolTraceEvent,
   UiEvent,
@@ -103,6 +104,8 @@ function activityLabel(event: UiEvent): { label: string; icon: ReactNode } {
       return { label: "Notice", icon: <AlertTriangleIcon className="h-3 w-3" /> };
     case "info":
       return { label: "Info", icon: <InfoIcon className="h-3 w-3" /> };
+    case "recommended_dishes":
+      return { label: "Recommended dishes", icon: <SparklesIcon className="h-3 w-3" /> };
     default:
       return { label: "Update", icon: <InfoIcon className="h-3 w-3" /> };
   }
@@ -951,6 +954,14 @@ function EventCard({
           </p>
         </EventShell>
       );
+    case "recommended_dishes":
+      return (
+        <RecommendedDishesEventCard
+          data={event.data}
+          busy={busy}
+          onSend={onSend}
+        />
+      );
     default:
       return null;
   }
@@ -994,6 +1005,165 @@ function EventShell({
       </div>
       {children}
     </section>
+  );
+}
+
+function RecommendedDishesEventCard({
+  data,
+  busy,
+  onSend,
+}: {
+  data: RecommendedDishesData;
+  busy: boolean;
+  onSend: (text: string) => void;
+}) {
+  const label = data.title || "Recommended dishes";
+  if (data.city_supported === false) {
+    return (
+      <EventShell
+        icon={<MapPinIcon className="h-3.5 w-3.5" />}
+        label={label}
+        tone="amber"
+      >
+        <p className="text-[13px] font-semibold text-amber-900">
+          That city isn&apos;t covered by the dataset yet, so no dishes were invented.
+        </p>
+        {data.supported_cities.length > 0 ? (
+          <p className="mt-1 text-[13px] leading-relaxed text-amber-800">
+            Supported cities: {data.supported_cities.join(", ")}
+          </p>
+        ) : null}
+      </EventShell>
+    );
+  }
+
+  if (data.results.length === 0) {
+    return (
+      <EventShell
+        icon={<UtensilsIcon className="h-3.5 w-3.5" />}
+        label={label}
+        tone="amber"
+      >
+        <p className="text-[13px] font-semibold text-amber-900">
+          {data.note || "No profile-safe dishes matched this request."}
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-amber-800">
+          Nothing was added to your cart. Try another cuisine, budget, or city.
+        </p>
+      </EventShell>
+    );
+  }
+
+  const total = data.total ?? data.results.length;
+  const refinements = ["Something cheaper", "Show all options", "Any other restaurants?"];
+
+  return (
+    <EventShell
+      icon={<SparklesIcon className="h-3.5 w-3.5" />}
+      label={label}
+      tone="emerald"
+    >
+      {data.note ? (
+        <p className="mb-2 break-words text-xs leading-relaxed text-[#7d6a6a]">
+          {data.note}
+        </p>
+      ) : null}
+      <ul className="space-y-2.5">
+        {data.results.map((dish) => {
+          const safety = getDishSafety(dish);
+          const infoUnknown =
+            dish.allergen_unknown ||
+            dish.allergens.length === 0 ||
+            dish.allergen_info_status === "unknown";
+          const eta = formatEta(dish.eta_minutes);
+          const blocked = dish.safe_for_user === false || !dish.name;
+          return (
+            <li
+              key={dish.id || `${dish.name}-${dish.restaurant_name}`}
+              className="rounded-xl border border-[#f1e1e1] bg-white p-3"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <VegMark vegType={dish.veg_type} className="h-4 w-4" />
+                    <p className="min-w-0 break-words text-[13px] font-bold text-[#1c1c1c]">
+                      {dish.name}
+                    </p>
+                    {dish.jain_friendly ? (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        Jain
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 break-words text-xs text-[#7d6a6a]">
+                    {dish.restaurant_name}
+                    {dish.restaurant_cuisine ? ` · ${dish.restaurant_cuisine}` : ""}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6e5b5b]">
+                    <span className="font-bold tabular-nums text-[#1c1c1c]">
+                      {formatRupees(dish.price)}
+                    </span>
+                    <SpiceMeter level={dish.spice_level} compact />
+                    {eta ? (
+                      <span className="inline-flex items-center gap-1 text-[#7d6a6a]">
+                        <ClockIcon className="h-3.5 w-3.5" />
+                        {eta}
+                      </span>
+                    ) : null}
+                  </div>
+                  {infoUnknown ? (
+                    <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-snug text-amber-800">
+                      <AlertTriangleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>No declared allergens — UNKNOWN, not allergen-free.</span>
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-xs leading-snug text-[#7d6a6a]">
+                      Declared allergens: {formatAllergens(dish.allergens)}
+                    </p>
+                  )}
+                  {safety.tone === "danger" ? (
+                    <p className="mt-1 break-words text-xs font-semibold leading-snug text-rose-700">
+                      {safety.label}: {safety.detail}
+                    </p>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSend(`add ${dish.name} to my cart`)}
+                  disabled={busy || blocked}
+                  title={
+                    blocked
+                      ? "This dish doesn't fit your profile"
+                      : `Ask Genie to add ${dish.name} — you'll preview before anything is placed`
+                  }
+                  className="shrink-0 rounded-full bg-[#1c1c1c] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#332828] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#f7ebeb] disabled:text-[#a39292]"
+                >
+                  Add
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {total > data.results.length ? (
+        <p className="mt-2 text-xs leading-relaxed text-[#7d6a6a]">
+          Showing {data.results.length} of {total} matching options.
+        </p>
+      ) : null}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {refinements.map((refinement) => (
+          <button
+            key={refinement}
+            type="button"
+            onClick={() => onSend(refinement)}
+            disabled={busy}
+            className="rounded-full border border-[#eddada] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#453535] transition-colors hover:border-[#e23744]/50 hover:bg-[#fff7f7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e23744] disabled:cursor-wait disabled:opacity-60"
+          >
+            {refinement}
+          </button>
+        ))}
+      </div>
+    </EventShell>
   );
 }
 
